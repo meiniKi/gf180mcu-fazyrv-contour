@@ -1,0 +1,38 @@
+# Floorplanning
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 1936, 2531]
+CORE_AREA: [442, 90, "expr::($DIE_AREA[2] - 90)", "expr::($DIE_AREA[3] - 90)"]
+
+VERILOG_DEFINES: ["SLOT_0P5X0P5"]
+
+# Specify the pad instances for the padring
+PAD_SOUTH: []
+
+PAD_EAST: []
+
+PAD_NORTH: []
+
+PAD_WEST: [
+    clk_pad,
+    rst_n_pad,
+
+    "vss_pads\\[0\\].pad",
+    "vdd_pads\\[0\\].pad",
+
+    "dvss_pads\\[0\\].pad",
+    "dvdd_pads\\[0\\].pad",
+
+    "analog\\[1\\].pad",
+    "analog\\[0\\].pad",
+
+    "inputs\\[1\\].pad",
+    "inputs\\[0\\].pad",
+
+    "bidir\\[6\\].pad",
+    "bidir\\[5\\].pad",
+    "bidir\\[4\\].pad",
+    "bidir\\[3\\].pad",
+    "bidir\\[2\\].pad",
+    "bidir\\[1\\].pad",
+    "bidir\\[0\\].pad"
+]
