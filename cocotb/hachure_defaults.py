@@ -2,61 +2,65 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import random
+import sys
+import math
 import logging
 from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import Timer, Edge, RisingEdge, FallingEdge, ClockCycles
-from cocotb_tools.runner import get_runner
+from cocotb_tools.runner import get_runner, get_results
+
+
+def _flag(name, default="0"):
+    return os.getenv(name, default).strip().lower() not in ("", "0", "false", "no")
+
 
 sim = os.getenv("SIM", "icarus")
-pdk_root = os.getenv("PDK_ROOT", Path("~/.ciel").expanduser())
+gl = _flag("GL")
+waves = _flag("WAVES")
+pdk_root = Path(os.getenv("PDK_ROOT", Path(__file__).resolve().parent / "../gf180mcu"))
 pdk = os.getenv("PDK", "gf180mcuD")
-scl = os.getenv("SCL", "gf180mcu_fd_sc_mcu7t5v0")
-gl = os.getenv("GL", False)
+scl = os.getenv("SCL", "gf180mcu_fd_sc_mcu7t3v3")
+pad = os.getenv("PAD", "gf180mcu_fd_io")
+sram = os.getenv("SRAM", "gf180mcu_ocd_ip_sram")
+slot = os.getenv("SLOT", "1x0p5")
 
-FULL_CHIP = os.getenv("SIM_FULL_CHIP", "1") == "1"
-hdl_toplevel = "chip_top_tb" if FULL_CHIP is True else "hachure_tb"
+# The gate-level netlist only exists for the full chip
+FULL_CHIP = gl or os.getenv("SIM_FULL_CHIP", "1") == "1"
+
+hdl_toplevel = "chip_top_tb" if FULL_CHIP else "contour_tb"
+
+CORES  = ["1", "4ccx", "8", "1csr"]
+MACROS = ["frv_1", "frv_4ccx", "frv_8", "frv_1csr"]
+
+# firmware/test_uart assumes F_CPU = 100 MHz
+CLK_MHZ = 100
+
+
+def scale(cycles, core):
+    """Scale a cycle budget by the data path width of the core."""
+    return cycles // int(math.log2(1 + int(core[0])))
+
 
 async def set_defaults(dut, core):
-    assert core in ["1", "2", "4", "8", "4ccx", "1bram", "8bram"]
-    dut.en_p.value = 1
-    dut.en_p2.value = 1
-    dut.en_wb.value = 1
+    assert core in CORES, f"Unknown core {core}"
+    for c in CORES:
+        getattr(dut, f"en_frv{c}").value = 1 if c == core else 0
+    dut.ext_int.value = 0
+    dut.uart_rx.value = 1
+    dut.spi_sdi.value = 0
+    dut.gpio_drv.value = 0
+    dut.gpio_drv_en.value = 0
 
-    dut.en_frv1.value = 0
-    dut.en_frv2.value = 0
-    dut.en_frv4.value = 0
-    dut.en_frv8.value = 0
-    dut.en_frv4ccx.value = 0
-    dut.ccx4_res.value = 0
-       
-    if core == "1":
-        dut.en_frv1.value = 1
-    elif core == "2":
-        dut.en_frv2.value = 1
-    elif core == "4":
-        dut.en_frv4.value = 1
-    elif core == "8":
-        dut.en_frv8.value = 1
-    elif core == "4ccx":
-        dut.en_frv4ccx.value = 1
-    elif core == "1bram":
-        # if en_frv4ccx == 0 -> ccx4_res[0] is en_1bram
-        dut.ccx4_res.value = 1
-    elif core == "8bram":
-        # if en_frv4ccx == 0 -> ccx4_res[1] is en_8bram
-        dut.ccx4_res.value = 2
-    else:
-        raise NotImplementedError("Unknown")
 
 async def enable_power(dut):
-    dut.VDD.value = 1
-    dut.VSS.value = 0
+    # chip_top_tb ties VDD high and VSS low when USE_POWER_PINS is set
+    cocotb.log.info("Power pins are tied in chip_top_tb.")
 
-async def start_clock(clock, freq=100):
+
+async def start_clock(clock, freq=CLK_MHZ):
     """Start the clock @ freq MHz"""
     c = Clock(clock, 1 / freq * 1000, "ns")
     cocotb.start_soon(c.start())
@@ -73,8 +77,8 @@ async def reset(reset, active_low=True, time_ns=1000):
     cocotb.log.info("Reset deasserted.")
 
 
-async def start_up(dut, core, from_reset=False):
-    """Startup sequence"""
+async def start_up(dut, core, from_reset=True):
+    """Startup sequence: enable only `core`, start the clock, and reset."""
     await set_defaults(dut, core)
     if gl:
         await enable_power(dut)
@@ -83,134 +87,158 @@ async def start_up(dut, core, from_reset=False):
         await reset(dut.rst_n)
 
 
+def value_of(sig):
+    """Return (value, unknown_mask) of a signal; X/Z bits are set in unknown_mask."""
+    s = str(sig.value)
+    val = 0
+    unk = 0
+    for i, ch in enumerate(reversed(s)):
+        if ch == "1":
+            val |= 1 << i
+        elif ch != "0":
+            unk |= 1 << i
+    return val, unk
+
+
+def gpio(dut, mask=0x3FF):
+    """GPIO pad values, X/Z read as 0."""
+    val, _ = value_of(dut.gpio)
+    return val & mask
+
+
+async def wait_gpio(dut, values, mask=0x3FF, timeout=100000, poll=50):
+    """Wait until (gpio & mask) is one of `values` (all bits resolved).
+    Returns the matching value or None on timeout."""
+    if isinstance(values, int):
+        values = [values]
+    for _ in range(0, timeout, poll):
+        await ClockCycles(dut.clk, poll)
+        val, unk = value_of(dut.gpio)
+        if (unk & mask) == 0 and (val & mask) in values:
+            return val & mask
+    return None
+
+
+async def count_toggles(dut, cycles, bits=(0, 9)):
+    """Count toggles of the given GPIO bits (X/Z read as 0)."""
+    counts = {b: 0 for b in bits}
+    prev = gpio(dut)
+    for _ in range(cycles):
+        await RisingEdge(dut.clk)
+        curr = gpio(dut)
+        for b in bits:
+            if ((curr ^ prev) >> b) & 1:
+                counts[b] += 1
+        prev = curr
+    return counts
+
 
 def sim_setup(test_module, firmware):
 
     proj_path = Path(__file__).resolve().parent
+    root = proj_path / ".."
+    libs = pdk_root / pdk / "libs.ref"
 
     sources = []
-    defines = {}
+    defines = {
+        f"SLOT_{slot.upper()}": True,
+        f"PDK_{pdk.replace('-', '_')}": True,
+        f"SCL_{scl}": True,
+        f"PAD_{pad}": True,
+        f"SRAM_{sram}": True,
+        "CLKG_GF180": True,
+    }
     includes = [
-        proj_path / "../ip/rggen-verilog-rtl"
+        root / "src",
+        root / "ip/rggen-verilog-rtl",
     ]
 
-    # SCL models
-    sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / "primitives.v")
-    sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / f"{scl}.v")
-    
-    if gl:
-        # We use the powered netlist
-        sources.append(proj_path / f"../final/pnl/chip_top.pnl.v")
-        
-        # Use powered macros
-        sources.append(proj_path / "../macros/frv_1/final/pnl/frv_1.pnl.v")
-        sources.append(proj_path / "../macros/frv_2/final/pnl/frv_2.pnl.v")
-        sources.append(proj_path / "../macros/frv_4/final/pnl/frv_4.pnl.v")
-        sources.append(proj_path / "../macros/frv_8/final/pnl/frv_8.pnl.v")
-        sources.append(proj_path / "../macros/frv_4ccx/final/pnl/frv_4ccx.pnl.v")
-        sources.append(proj_path / "../macros/frv_1bram/final/pnl/frv_1bram.pnl.v")
-        sources.append(proj_path / "../macros/frv_8bram/final/pnl/frv_8bram.pnl.v")
+    # generated_defines.svh is written by `make defines`
+    if not (root / "src/generated_defines.svh").exists():
+        gen_dir = proj_path / "sim_build_defines"
+        gen_dir.mkdir(exist_ok=True)
+        (gen_dir / "generated_defines.svh").write_text(
+            f"`define SLOT_{slot.upper()}\n`define SRAM_{sram}\n")
+        includes.append(gen_dir)
 
-        defines = {"FUNCTIONAL": True, "USE_POWER_PINS": True}
+    # SCL models (clock gates in RTL, all cells in GL)
+    if scl != "gf180mcu_as_sc_mcu7t3v3":
+        sources.append(libs / scl / "verilog" / "primitives.v")
+    sources.append(libs / scl / "verilog" / f"{scl}.v")
+
+    if gl:
+        # We use the powered netlists
+        sources.append(root / "final/pnl/chip_top.pnl.v")
+        for m in MACROS:
+            sources.append(root / f"macros/{m}/final/pnl/{m}.pnl.v")
+
+        defines.update({"FUNCTIONAL": True, "USE_POWER_PINS": True})
     else:
-        #sources.append(proj_path / "../src/chip_top.sv")
-        #sources.append(proj_path / "../src/chip_core.sv")
-        if True:
-            sources.append(proj_path / "../macros/frv_1/frv_1_nl.sv")
-            sources.append(proj_path / "../macros/frv_2/frv_2_nl.sv")
-            sources.append(proj_path / "../macros/frv_4/frv_4_nl.sv")
-            sources.append(proj_path / "../macros/frv_8/frv_8_nl.sv")
-            sources.append(proj_path / "../macros/frv_4ccx/frv_4ccx_nl.sv")
-            sources.append(proj_path / "../macros/frv_1bram/frv_1bram_nl.sv")
-            sources.append(proj_path / "../macros/frv_8bram/frv_8bram_nl.sv")
-        else:
-            sources.append(proj_path / "../macros/frv_1/frv_1.sv")
-            sources.append(proj_path / "../macros/frv_2/frv_2.sv")
-            sources.append(proj_path / "../macros/frv_4/frv_4.sv")
-            sources.append(proj_path / "../macros/frv_8/frv_8.sv")
-            sources.append(proj_path / "../macros/frv_1bram/frv_1bram.sv")
-            sources.append(proj_path / "../macros/frv_8bram/frv_8bram.sv")
-            # For frv4ccx we keep the nl to avoid issues with uniquification
-            #sources.append(proj_path / "../macros/frv_8/frv_4ccx_nl.sv")
-            
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_hadd.v")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_fadd.v")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_cmp.v")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_decode.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_decode_mem1.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_alu.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_cntrl.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_spm_a.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_spm_d.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_pc.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_shftreg.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_ram_sp.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_ram_dp.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_rf_lut.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_rf.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_csr.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_core.sv")
-            sources.append(proj_path / "../ip/FazyRV/rtl/fazyrv_top.sv")
+        # Netlists of the core macros (make macro-nl)
+        for m in MACROS:
+            sources.append(root / f"macros/{m}/{m}_nl.sv")
 
         if FULL_CHIP:
-            sources += [proj_path / "../src/chip_core.sv",
-                        proj_path / "../src/chip_top.sv"]
-            
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_mux.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_bit_field.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_default_register.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_adapter_common.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_register_common.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_wishbone_adapter.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_address_decoder.v")
-        sources.append(proj_path / "../ip/rggen-verilog-rtl/rggen_or_reducer.v")
-        sources.append(proj_path / "../src/reset_sync.sv")
-        sources.append(proj_path / "../src/gen/CSR.v")
-        sources.append(proj_path / "../ip/verilog-arbiter/src/arbiter.v")
-        sources.append(proj_path / "../ip/wb_intercon/rtl/verilog/wb_cdc.v")
-        sources.append(proj_path / "../ip/wb_intercon/rtl/verilog/wb_arbiter.v")
-        sources.append(proj_path / "../ip/wb_intercon/rtl/verilog/wb_data_resize.v")
-        sources.append(proj_path / "../ip/wb_intercon/rtl/verilog/wb_mux.v")        
-        sources.append(proj_path / "../src/gen/wb_intercon.v")
-        sources.append(proj_path / "../src/ram512x8.sv")
-        sources.append(proj_path / "../src/ram512x32.sv")
-        sources.append(proj_path / "../src/wb_ram.sv")
-        sources.append(proj_path / "../src/wb_spi.sv")
-        sources.append(proj_path / "../src/wb_qspi_mem.sv")
-        sources.append(proj_path / "../src/tiny_wb_dma_oled_spi.sv")
-        sources.append(proj_path / "../src/hachure_soc.sv")
+            sources += [root / "src/chip_top.sv",
+                        root / "src/chip_core.sv"]
 
+        sources += [
+            root / "ip/rggen-verilog-rtl/rggen_mux.v",
+            root / "ip/rggen-verilog-rtl/rggen_bit_field.v",
+            root / "ip/rggen-verilog-rtl/rggen_default_register.v",
+            root / "ip/rggen-verilog-rtl/rggen_adapter_common.v",
+            root / "ip/rggen-verilog-rtl/rggen_register_common.v",
+            root / "ip/rggen-verilog-rtl/rggen_wishbone_adapter.v",
+            root / "ip/rggen-verilog-rtl/rggen_address_decoder.v",
+            root / "ip/rggen-verilog-rtl/rggen_or_reducer.v",
+            root / "src/reset_sync.sv",
+            root / "src/gen/CSR.v",
+            root / "ip/verilog-arbiter/src/arbiter.v",
+            root / "ip/wb_intercon/rtl/verilog/wb_arbiter.v",
+            root / "ip/wb_intercon/rtl/verilog/wb_mux.v",
+            root / "src/gen/wb_intercon.v",
+            root / "src/ram1024x8.sv",
+            root / "src/ram1024x32.sv",
+            root / "src/wb_ram.sv",
+            root / "src/wb_ahbl_bridge.sv",
+            root / "src/contour_soc.sv",
+            # Peripherals
+            root / "ip/EF_IP_UTIL/hdl/ef_util_lib.v",
+            root / "ip/EF_UART/hdl/rtl/EF_UART.v",
+            root / "ip/EF_UART/hdl/rtl/bus_wrappers/EF_UART_WB.v",
+            root / "ip/EF_SPI/hdl/rtl/spi_master.v",
+            root / "ip/EF_SPI/hdl/rtl/EF_SPI.v",
+            root / "ip/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_WB.v",
+            root / "ip/MS_QSPI_XIP_CACHE/hdl/rtl/MS_QSPI_XIP_CACHE.v",
+            root / "ip/MS_QSPI_XIP_CACHE/hdl/rtl/bus_wrappers/MS_QSPI_XIP_CACHE_ahbl.v",
+            root / "ip/EF_PSRAM_CTRL/hdl/rtl/EF_PSRAM_CTRL.v",
+            root / "ip/EF_PSRAM_CTRL/hdl/rtl/bus_wrapper/EF_PSRAM_CTRL_AHBL.v",
+        ]
+
+    # IO pad models
+    sources.append(libs / pad / "verilog" / f"{pad}.v")
+
+    # SRAM macro model
+    sram_model = libs / sram / "verilog" / f"{sram}__sram1024x8m8wm1.v"
+    if not sram_model.exists():
+        logging.getLogger("contour").warning(f"{sram_model} not found, using the behavioural stand-in.")
+        sram_model = proj_path / "gf180mcu_ocd_ip_sram__sram1024x8m8wm1_sim.v"
+    sources.append(sram_model)
+
+    # Chip ID and logo
+    for ip in ["logo", "marker", "qrcode_id", "shuttle_id", "project_id"]:
+        sources.append(root / f"ip/gf180mcu_ws_ip__{ip}/vh/gf180mcu_ws_ip__{ip}.v")
+
+    # Testbench and helpers
     sources += [
-        # IO pad models
-        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_io/verilog/gf180mcu_fd_io.v",
-        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_io/verilog/gf180mcu_ws_io.v",
-        
-        # SRAM macros
-        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_ip_sram/verilog/gf180mcu_fd_ip_sram__sram512x8m8wm1.v",
-        
-        # Custom IP
-        proj_path / "../ip/gf180mcu_ws_ip__id/vh/gf180mcu_ws_ip__id.v",
-        proj_path / "../ip/gf180mcu_ws_ip__logo/vh/gf180mcu_ws_ip__logo.v",
-        proj_path / "../ip/gf180mcu_hachure_ip__logo/vh/gf180mcu_hachure_ip__logo.v",
-        proj_path / "../ip/gf180mcu_fazyrv_ip__logo/vh/gf180mcu_fazyrv_ip__logo.v",
-        
-        # UART IP
-        proj_path / "../ip/EF_IP_UTIL/hdl/ef_util_lib.v",
-        proj_path / "../ip/EF_UART/hdl/rtl/EF_UART.v",
-        proj_path / "../ip/EF_UART/hdl/rtl/bus_wrappers/EF_UART_WB.v",
-        proj_path / "../ip/EF_SPI/hdl/rtl/spi_master.v",
-        proj_path / "../ip/EF_SPI/hdl/rtl/EF_SPI.v",
-        proj_path / "../ip/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_WB.v",
-        proj_path / "../ip/ahb3lite_wb_bridge/wb_to_ahb3lite.v",
-        proj_path / "../ip/MS_QSPI_XIP_CACHE/hdl/rtl/MS_QSPI_XIP_CACHE.v",
-        proj_path / "../ip/MS_QSPI_XIP_CACHE/hdl/rtl/bus_wrappers/MS_QSPI_XIP_CACHE_ahbl.v",
-        
-        # Testbench and helpers
-        "spiflash.v",
-        "qspi_psram.sv",
-        "chip_top_tb.sv" if FULL_CHIP is True else "hachure_tb.sv",
+        proj_path / "spiflash.v",
+        proj_path / "qspi_psram.sv",
+        proj_path / "ccx_coproc.sv",
+        proj_path / ("chip_top_tb.sv" if FULL_CHIP else "contour_tb.sv"),
     ]
 
+    missing = [str(s) for s in sources if not Path(s).exists()]
+    assert not missing, "Missing source files:\n  " + "\n  ".join(missing)
 
     build_args = []
 
@@ -222,26 +250,35 @@ def sim_setup(test_module, firmware):
     if sim == "verilator":
         build_args = ["--timing", "--trace", "--trace-fst", "--trace-structs"]
 
+    suffix = "_gl" if gl else ("" if FULL_CHIP else "_soc")
+    build_dir = proj_path / ("sim_build_" + test_module + suffix)
+
     runner = get_runner(sim)
     runner.build(
         sources=sources,
-        build_dir='sim_build_' + test_module,
+        build_dir=build_dir,
         hdl_toplevel=hdl_toplevel,
         defines=defines,
         always=True,
         includes=includes,
         build_args=build_args,
-        waves=True,
+        waves=waves,
     )
-    
+
     assert Path(firmware).exists(), "Firmware file not found."
 
-    plusargs = ['-fst', '+firmware={}'.format(os.path.abspath(firmware))]
+    plusargs = ['+firmware={}'.format(os.path.abspath(firmware))]
+    if waves:
+        plusargs.append('-fst')
 
-    runner.test(
+    results = runner.test(
         hdl_toplevel=hdl_toplevel,
         test_module=test_module,
+        build_dir=build_dir,
         results_xml=test_module.lower() + "_results.xml",
         plusargs=plusargs,
-        waves=True,
+        waves=waves,
     )
+
+    num_tests, num_failed = get_results(results)
+    sys.exit(1 if num_failed else 0)

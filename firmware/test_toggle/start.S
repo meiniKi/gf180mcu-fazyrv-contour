@@ -1,3 +1,4 @@
+// Only x1..x15 are used so that the image also runs on the RV32E core.
 
 
 .section .text
@@ -48,22 +49,6 @@ _start:
     addi x13, zero, 0
     addi x14, zero, 0
     addi x15, zero, 0
-    addi x16, zero, 0
-    addi x17, zero, 0
-    addi x18, zero, 0
-    addi x19, zero, 0
-    addi x20, zero, 0
-    addi x21, zero, 0
-    addi x22, zero, 0
-    addi x23, zero, 0
-    addi x24, zero, 0
-    addi x25, zero, 0
-    addi x26, zero, 0
-    addi x27, zero, 0
-    addi x28, zero, 0
-    addi x29, zero, 0
-    addi x30, zero, 0
-    addi x31, zero, 0
 
 
 	// Copy .data section from ROM to RAM
@@ -72,8 +57,8 @@ _start:
 	la      t2, __data_ram_start
 	copy_rom_loop:
 	beqz    t0, copy_rom_loop_end
-	lw      t3, 0(t1)
-	sw      t3, 0(t2)
+	lw      a3, 0(t1)
+	sw      a3, 0(t2)
 	addi    t1, t1, 4
 	addi    t2, t2, 4
 	addi    t0, t0, -4;
@@ -92,7 +77,7 @@ _start:
 
 	li		tp, 0
     //li		sp, 0x20000800
-    li		sp, 0x200017F0
+    li		sp, 0x20000FF0   // top of the 4 KiB on-chip RAM
 	li		a0, 0		// a0 = argc
 	li		a1, 0		// a1 = argv
 	li		a2, 0		// a2 = envp = NULL

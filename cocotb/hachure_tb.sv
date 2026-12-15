@@ -1,136 +1,108 @@
-
-// Copyright (c) 2025 Meinhard Kissich
+// Copyright (c) 2026 Meinhard Kissich
 // SPDX-License-Identifier: MIT
 // -----------------------------------------------------------------------------
-// File  :  hachure_tb.sv
-// Usage :  Testbench for the hachure SoC
+// File  : contour_tb.sv
+// Usage : Testbench for the contour SoC without pads.
 // -----------------------------------------------------------------------------
 
 `timescale 1ns/1ps
 `default_nettype none
 
-module hachure_tb;
+module contour_tb;
 
-localparam RAMSIZE = 1024*1024*16;
+localparam RAMSIZE = 1024*1024*8;
 
 logic clk;
 logic rst_n;
 
 // Enables
 //
-logic en_p;
-logic en_p2;
-logic en_wb;
 logic en_frv1;
-logic en_frv2;
-logic en_frv4;
-logic en_frv8;
 logic en_frv4ccx;
+logic en_frv8;
+logic en_frv1csr;
+
+// Interrupt / trap
+//
+logic ext_int;
+wire  trap;
 
 // UART
 //
-logic uart_tx;
+wire  uart_tx;
 logic uart_rx;
-
-// Oled Display
-//
-logic oled_spi_sdo;
-logic oled_spi_sck;
 
 // GPIO
 //
-logic [ 3:0] gpi;
-logic [ 3:0] gpo;
-logic [ 3:0] gpoen;
-logic [ 3:0] gpcs;
-logic [ 3:0] gpsl;
-logic [ 3:0] gppu;
-logic [ 3:0] gppd;
+wire  [ 9:0] gpio;
+logic [ 9:0] gpio_drv;
+logic [ 9:0] gpio_drv_en;
 
-// Misc slew and pull
-logic [19:0] csr_slew;
-logic [ 3:0] csr_pu;
-logic [ 3:0] csr_pd;
+logic [ 9:0] gpo;
+logic [ 9:0] gpoen;
+logic [ 9:0] gpcs;
+logic [ 9:0] gpsl;
+logic [ 9:0] gppu;
+logic [ 9:0] gppd;
 
 // SPI
 //
-logic spi_cs;
-logic spi_sck;
-logic spi_sdo;
+wire  spi_cs;
+wire  spi_sck;
+wire  spi_sdo;
 logic spi_sdi;
 
-// EF SPI
-//
-logic efspi_cs;
-logic efspi_sck;
-logic efspi_sdo;
-logic efspi_sdi;
-
 // CCX
-logic [ 3:0] ccx4_rs_a;
-logic [ 3:0] ccx4_rs_b;
-logic [ 3:0] ccx4_res;
-logic [ 1:0] ccx4_sel;
-logic        ccx4_req;
-logic        ccx4_resp;
+wire  [ 3:0] ccx4_rs_a;
+wire  [ 3:0] ccx4_rs_b;
+wire  [ 3:0] ccx4_res;
+wire  [ 1:0] ccx4_sel;
+wire         ccx4_req;
+wire         ccx4_resp;
 
-`ifdef USE_POWER_PINS
-logic VDD;
-logic VSS;
-`endif
+// XIP
+wire         xip_cs_n;
+wire         xip_sck;
+wire  [ 3:0] xip_sdo;
+wire  [ 3:0] xip_oen;
+wire  [ 3:0] xip_sdio;
 
-// XIP (secondary)
-logic       xip_cs_n;
-logic       xip_sck;
-logic [3:0] xip_sdi;
-logic [3:0] xip_sdo;
-logic [3:0] xip_oen;
+// PSRAM
+wire         psram_cs_n;
+wire         psram_sck;
+wire  [ 3:0] psram_sdo;
+wire  [ 3:0] psram_oen;
+wire  [ 3:0] psram_sdio;
 
-// QSPI
-logic       mem_cs_ram_n;
-logic       mem_cs_rom_n;
-logic       mem_sck;
-logic [3:0] mem_core_sdo;
-logic [3:0] mem_core_sdoen;
-
-wire  [3:0] mem_sdio;
-
-assign mem_sdio[0] = mem_core_sdoen[0] ? mem_core_sdo[0] : 1'bz;
-assign mem_sdio[1] = mem_core_sdoen[1] ? mem_core_sdo[1] : 1'bz;
-assign mem_sdio[2] = mem_core_sdoen[2] ? mem_core_sdo[2] : 1'bz;
-assign mem_sdio[3] = mem_core_sdoen[3] ? mem_core_sdo[3] : 1'bz;
-
-                     
-//  mmmm           mmm 
+//  mmmm           mmm
 // #"   "  mmm   m"   "
-// "#mmm  #" "#  #     
-//     "# #   #  #     
-// "mmm#" "#m#"   "mmm"                   
+// "#mmm  #" "#  #
+//     "# #   #  #
+// "mmm#" "#m#"   "mmm"
 
-
-hachure_soc i_hachure_soc (
-  `ifdef USE_POWER_PINS
-  .VDD                ( VDD             ),
-  .VSS                ( VSS             ),
-  `endif
+contour_soc i_contour_soc (
   .clk_i              ( clk             ),
   .rst_in             ( rst_n           ),
   // Enables
-  .en_p_i             ( en_p            ),
-  .en_p2_i            ( en_p2           ),
-  .en_wb_i            ( en_wb           ),
   .en_frv1_i          ( en_frv1         ),
-  .en_frv2_i          ( en_frv2         ),
-  .en_frv4_i          ( en_frv4         ),
-  .en_frv8_i          ( en_frv8         ),
   .en_frv4ccx_i       ( en_frv4ccx      ),
-  // QSPI XIP Memory
-  .qspi_mem_cs_ram_on ( mem_cs_ram_n    ),
-  .qspi_mem_cs_rom_on ( mem_cs_rom_n    ),
-  .qspi_mem_sck_o     ( mem_sck         ),
-  .qspi_mem_sd_i      ( mem_sdio        ),
-  .qspi_mem_sd_o      ( mem_core_sdo    ),
-  .qspi_mem_oen_o     ( mem_core_sdoen  ),
+  .en_frv8_i          ( en_frv8         ),
+  .en_frv1csr_i       ( en_frv1csr      ),
+  // Interrupt / trap
+  .ext_irq_i          ( ext_int         ),
+  .trap_o             ( trap            ),
+  // XIP
+  .xip_cs_on          ( xip_cs_n        ),
+  .xip_sck_o          ( xip_sck         ),
+  .xip_sd_i           ( xip_sdio        ),
+  .xip_sd_o           ( xip_sdo         ),
+  .xip_oen_o          ( xip_oen         ),
+  // PSRAM
+  .psram_cs_on        ( psram_cs_n      ),
+  .psram_sck_o        ( psram_sck       ),
+  .psram_sd_i         ( psram_sdio      ),
+  .psram_sd_o         ( psram_sdo       ),
+  .psram_oen_o        ( psram_oen       ),
   // FazyRV CCX
   .ccx4_rs_a_o        ( ccx4_rs_a       ),
   .ccx4_rs_b_o        ( ccx4_rs_b       ),
@@ -141,11 +113,8 @@ hachure_soc i_hachure_soc (
   // UART
   .uart_tx_o          ( uart_tx         ),
   .uart_rx_i          ( uart_rx         ),
-  // OLED
-  .spi_oled_sck_o     ( oled_spi_sck    ),
-  .spi_oled_sdo_o     ( oled_spi_sdo    ),
   // GPIO
-  .gpi_i              ( gpi             ),
+  .gpi_i              ( gpio            ),
   .gpo_o              ( gpo             ),
   .gpeo_o             ( gpoen           ),
   .gpcs_o             ( gpcs            ),
@@ -156,39 +125,41 @@ hachure_soc i_hachure_soc (
   .spi_cs_o           ( spi_cs          ),
   .spi_sck_o          ( spi_sck         ),
   .spi_sdo_o          ( spi_sdo         ),
-  .spi_sdi_i          ( spi_sdi         ),
-  // EF SPI
-  .efspi_cs_o         ( efspi_cs        ),
-  .efspi_sck_o        ( efspi_sck       ),
-  .efspi_sdo_o        ( efspi_sdo       ),
-  .efspi_sdi_i        ( efspi_sdi       ),
-  // XIP
-  .xip_cs_on          ( xip_cs_n        ),
-  .xip_sck_o          ( xip_sck         ),
-  .xip_sd_i           ( xip_sdi         ),
-  .xip_sd_o           ( xip_sdo         ),
-  .xip_oen_o          ( xip_oen         ),
-  //
-  .csr_slew_o         ( csr_slew        ),
-  .csr_pu_o           ( csr_pu          ),
-  .csr_pd_o           ( csr_pd          )
+  .spi_sdi_i          ( spi_sdi         )
 );
-                              
-// mmmmmm ""#                  #     
-// #        #     mmm    mmm   # mm  
-// #mmmmm   #    "   #  #   "  #"  # 
-// #        #    m"""#   """m  #   # 
-// #        "mm  "mm"#  "mmm"  #   # 
-                                   
+
+// Behavioural pads (as configured in chip_core)
+genvar i;
+generate
+  for (i = 0; i < 10; i = i + 1) begin : gen_gpio
+    assign gpio[i] = gpoen[i] ? gpo[i] : 1'bz;
+    assign gpio[i] = gpio_drv_en[i] ? gpio_drv[i] : 1'bz;
+    assign (weak1, weak0) gpio[i] = (~gpoen[i] & gppu[i]) ? 1'b1 :
+                                    (~gpoen[i] & gppd[i]) ? 1'b0 : 1'bz;
+  end
+  for (i = 0; i < 4; i = i + 1) begin : gen_qspi
+    assign xip_sdio[i]   = xip_oen[i]   ? xip_sdo[i]   : 1'bz;
+    assign psram_sdio[i] = psram_oen[i] ? psram_sdo[i] : 1'bz;
+    assign (weak1, weak0) psram_sdio[i] = 1'b1;
+  end
+endgenerate
+
+
+// mmmmmm ""#                  #
+// #        #     mmm    mmm   # mm
+// #mmmmm   #    "   #  #   "  #"  #
+// #        #    m"""#   """m  #   #
+// #        "mm  "mm"#  "mmm"  #   #
+
 spiflash i_spiflash (
-  .csb ( mem_cs_rom_n ),
-  .clk ( mem_sck      ),
-  .io0 ( mem_sdio[0]  ),
-  .io1 ( mem_sdio[1]  ),
-  .io2 ( mem_sdio[2]  ),
-  .io3 ( mem_sdio[3]  )
+  .csb ( xip_cs_n     ),
+  .clk ( xip_sck      ),
+  .io0 ( xip_sdio[0]  ),
+  .io1 ( xip_sdio[1]  ),
+  .io2 ( xip_sdio[2]  ),
+  .io3 ( xip_sdio[3]  )
 );
-                                   
+
 // mmmmm   mmmm  mmmmm    mm   m    m
 // #   "# #"   " #   "#   ##   ##  ##
 // #mmm#" "#mmm  #mmmm"  #  #  # ## #
@@ -196,19 +167,30 @@ spiflash i_spiflash (
 // #      "mmm#" #    " #    # #    #
 
 qspi_psram #( .DEPTH(RAMSIZE) ) i_qspi_psram (
-  .sck_i    ( mem_sck       ),
-  .cs_in    ( mem_cs_ram_n  ),
-  .io0_io   ( mem_sdio[0]   ),
-  .io1_io   ( mem_sdio[1]   ),
-  .io2_io   ( mem_sdio[2]   ),
-  .io3_io   ( mem_sdio[3]   )
+  .sck_i    ( psram_sck     ),
+  .cs_in    ( psram_cs_n    ),
+  .io0_io   ( psram_sdio[0] ),
+  .io1_io   ( psram_sdio[1] ),
+  .io2_io   ( psram_sdio[2] ),
+  .io3_io   ( psram_sdio[3] )
 );
 
+//   mmm    mmm  m    m
+// m"   " m"   "  #  #
+// #      #        ##
+// #      #       m""m
+//  "mmm"  "mmm" m"  "m
 
-initial begin
-  $dumpfile("hachure_tb.fst");
-  $dumpvars(0, hachure_tb);
-end
-
+ccx_coproc i_ccx_coproc (
+  .clk_i    ( clk         ),
+  .rs_a_i   ( ccx4_rs_a   ),
+  .rs_b_i   ( ccx4_rs_b   ),
+  .sel_i    ( ccx4_sel    ),
+  .req_i    ( ccx4_req    ),
+  .res_o    ( ccx4_res    ),
+  .resp_o   ( ccx4_resp   )
+);
 
 endmodule
+
+`default_nettype wire

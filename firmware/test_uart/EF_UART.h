@@ -7,6 +7,7 @@
 #ifndef EF_UART_H
 #define EF_UART_H
 
+#include <stdbool.h>
 #include "../types.h"
 #include "EF_UART_regs.h"
 

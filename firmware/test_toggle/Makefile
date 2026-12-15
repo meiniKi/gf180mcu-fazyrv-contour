@@ -10,6 +10,10 @@ MAKEHEX = ../makehex.py
 LINK = ../riscv.ld
 START = start.S
 
+# Common subset of all cores (frv_1 is RV32E)
+ARCH ?= rv32e
+ABI  ?= ilp32e
+
 all: $(BUILD_DIR)/firmware.hex
 
 $(BUILD_DIR)/firmware.hex: $(BUILD_DIR)/firmware.bin $(MAKEHEX)
@@ -20,14 +24,14 @@ $(BUILD_DIR)/firmware.bin: $(BUILD_DIR)/firmware.elf
 	chmod -x $@
 
 $(BUILD_DIR)/firmware.elf: $(FIRMWARE_FILES) $(BUILD_DIR)/start.o
-	$(TOOLCHAIN_PREFIX)gcc -O0 -mabi=ilp32 -march=rv32i -ffreestanding -nostdlib -o $@ \
+	$(TOOLCHAIN_PREFIX)gcc -O0 -mabi=$(ABI) -march=$(ARCH) -ffreestanding -nostdlib -o $@ \
 		-Wl,--build-id=none,-Bstatic,-T$(LINK),-Map,$(BUILD_DIR)/firmware.map,--strip-debug \
 		$(BUILD_DIR)/start.o $(FIRMWARE_FILES) -lgcc
 	chmod -x $@
 	$(TOOLCHAIN_PREFIX)objdump --disassemble-all $@ >> $(BUILD_DIR)/firmware.txt
 
 $(BUILD_DIR)/start.o: $(START) $(BUILD_DIR)
-	$(TOOLCHAIN_PREFIX)gcc -c -mabi=ilp32 -march=rv32i -o $@ $<
+	$(TOOLCHAIN_PREFIX)gcc -c -mabi=$(ABI) -march=$(ARCH) -o $@ $<
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)

@@ -8,21 +8,13 @@ from pathlib import Path
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import Timer, Edge, RisingEdge, FallingEdge, ClockCycles, ReadOnly
-from collections import deque
-from cocotb.triggers import Edge
 from cocotb.triggers import First
 from cocotb.queue import Queue
 
-from hachure_defaults import *
+from contour_defaults import *
 
 TEST_MODULE = "test_spi"
 FIRMWARE = '../firmware/test_spi/build/firmware.hex'
-
-FULL_CHIP = os.getenv("SIM_FULL_CHIP", "1") == "1"
-
-first_test = True
-
-from cocotb.queue import Queue
 
 
 class SpiDevice:
@@ -84,22 +76,13 @@ class SpiDevice:
                 self.bit_buffer = []
 
 
-    
-async def wait_until_nonzero(signal):
-    while True:
-        await Edge(signal)
-        await ReadOnly()
-        if int(signal.value) != 0:
-            return int(signal.value)
-
-
-@cocotb.parametrize(core=["1", "2", "4", "8", "4ccx", "1bram", "8bram"])
+@cocotb.parametrize(core=CORES)
 async def test_spi(dut, core):
-    global first_test
+    """EF_SPI: frame on the pins and loop-back read"""
     logger = logging.getLogger(TEST_MODULE)
+    logger.setLevel(logging.INFO)
     logger.info("Startup sequence...")
-    await start_up(dut, core, from_reset=first_test)
-    first_test = False
+    await start_up(dut, core)
     spi = SpiDevice(dut)
     cocotb.start_soon(spi.run())
     
@@ -108,15 +91,11 @@ async def test_spi(dut, core):
     received_value = await spi.frame_done.get()
 
     assert received_value == 0x1D
-    
-    await ClockCycles(dut.clk, 10000//int(math.log2(1+int(core[0]))))
 
-    #if FULL_CHIP:
-    #    val = await wait_until_nonzero(dut.gpio)
-    #else:
-    #    val = await wait_until_nonzero(dut.gpo)
-    #
-    #assert val == 1
+    # firmware compares the looped-back byte: 1 ok, 2 mismatch
+    val = await wait_gpio(dut, [1, 2], timeout=scale(30000, core))
+
+    assert val == 1, f"GPO = {val}"
 
         
 if __name__ == "__main__":
