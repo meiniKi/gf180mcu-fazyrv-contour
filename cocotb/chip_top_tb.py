@@ -12,15 +12,15 @@ from cocotb.triggers import Timer, Edge, RisingEdge, FallingEdge, ClockCycles
 from cocotb_tools.runner import get_runner
 
 sim = os.getenv("SIM", "icarus")
-gl = os.getenv("GL", False)
-pdk_root = os.getenv("PDK_ROOT", Path(__file__).resolve().parent / "../gf180mcu")
+pdk_root = os.getenv("PDK_ROOT", Path("~/.ciel").expanduser())
 pdk = os.getenv("PDK", "gf180mcuD")
 scl = os.getenv("SCL", "gf180mcu_fd_sc_mcu7t5v0")
-pad = os.getenv("PAD", "gf180mcu_fd_io")
-sram = os.getenv("SRAM", "gf180mcu_fd_ip_sram")
-slot = os.getenv("SLOT", "1x1")
+gl = os.getenv("GL", False)
 
-hdl_toplevel = "chip_top"
+hdl_toplevel = "hachure_tb"
+
+simple_test = { 'firmware': '../firmware/simple/build/simple.hex' }
+
 
 async def set_defaults(dut):
     dut.input_PAD.value = 0
@@ -72,11 +72,6 @@ async def test_counter(dut):
     # Wait for some time...
     await ClockCycles(dut.clk_PAD, 10)
 
-    # Please note that cocotb cannpt write to individual bits of a vector.
-    # If you need to write to individual bits, you can separate e.g. the 
-    # bidir_PAD vector into individual bits through a tb wrapper.
-    # Even better, use individual pad names for each bit.
-
     # Start the counter by setting all inputs to 1
     dut.input_PAD.value = -1
 
@@ -94,43 +89,38 @@ def chip_top_runner():
     proj_path = Path(__file__).resolve().parent
 
     sources = []
-    defines = {f"SLOT_{slot.upper()}": True}
-    includes = [proj_path / "../src/"]
-
-    # Set the LibreLane PDK/SCL/PAD defines
-    defines[f"PDK_{pdk.replace('-','_')}"] = True
-    defines[f"SCL_{scl}"] = True
-    defines[f"PAD_{pad}"] = True
-    defines[f"SRAM_{sram}"] = True
+    defines = {}
+    includes = []
 
     if gl:
         # SCL models
         sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / f"{scl}.v")
-        if scl != "gf180mcu_as_sc_mcu7t3v3":
-            sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / "primitives.v")
+        sources.append(Path(pdk_root) / pdk / "libs.ref" / scl / "verilog" / "primitives.v")
 
         # We use the powered netlist
         sources.append(proj_path / f"../final/pnl/{hdl_toplevel}.pnl.v")
 
-        defines.update({"FUNCTIONAL": True, "USE_POWER_PINS": True})
+        defines = {"FUNCTIONAL": True, "USE_POWER_PINS": True}
     else:
         sources.append(proj_path / "../src/chip_top.sv")
         sources.append(proj_path / "../src/chip_core.sv")
 
     sources += [
         # IO pad models
-        Path(pdk_root) / pdk / f"libs.ref/{pad}/verilog/{pad}.v",
+        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_io/verilog/gf180mcu_fd_io.v",
+        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_io/verilog/gf180mcu_ws_io.v",
         
         # SRAM macros
-        Path(pdk_root) / pdk / f"libs.ref/{sram}/verilog/{sram}__sram512x8m8wm1.v",
+        Path(pdk_root) / pdk / "libs.ref/gf180mcu_fd_ip_sram/verilog/gf180mcu_fd_ip_sram__sram512x8m8wm1.v",
         
         # Custom IP
+        proj_path / "../ip/gf180mcu_ws_ip__id/vh/gf180mcu_ws_ip__id.v",
         proj_path / "../ip/gf180mcu_ws_ip__logo/vh/gf180mcu_ws_ip__logo.v",
-        proj_path / "../ip/gf180mcu_ws_ip__marker/vh/gf180mcu_ws_ip__marker.v",
-        proj_path / "../ip/gf180mcu_ws_ip__qrcode_id/vh/gf180mcu_ws_ip__qrcode_id.v",
-        proj_path / "../ip/gf180mcu_ws_ip__shuttle_id/vh/gf180mcu_ws_ip__shuttle_id.v",
-        proj_path / "../ip/gf180mcu_ws_ip__project_id/vh/gf180mcu_ws_ip__project_id.v",
+        proj_path / "../ip/gf180mcu_hachure_ip__logo/vh/gf180mcu_hachure_ip__logo.v",
+        proj_path / "../ip/gf180mcu_fazyrv_ip__logo/vh/gf180mcu_fazyrv_ip__logo.v",
         
+        # Testbench
+        #"hachure_tb.sv",
     ]
 
     build_args = []
