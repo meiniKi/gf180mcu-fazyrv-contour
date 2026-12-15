@@ -84,6 +84,8 @@ logic [ 1:0]  ccx4_sel;
 logic         ccx4_req;
 logic         ccx4_resp;
 
+logic         pad_oe_en;
+
 //  m    m
 //  ##  ##  mmm   mmmm
 //  # ## # "   #  #" "#
@@ -92,6 +94,7 @@ logic         ccx4_resp;
 //                #
 //                "
 
+assign pad_oe_en = rst_n;
 
 // ### Enables: bidir_PAD[3:0], interrupt: bidir_PAD[4], trap: bidir_PAD[5]
 // ########################################
@@ -146,8 +149,8 @@ assign bidir_oe[16:14]  = {3{pad_oe_en}};       // output; high-Z in reset
 assign bidir_cs[16:14]  = '0;                   // dont care; cmos buffer
 assign bidir_sl[16:14]  = 3'b001;               // cs: slow; sck, sdo: fast
 assign bidir_ie[16:14]  = '0;                   // input disable
-assign bidir_pu[16:14]  = 3'b001;               // cs: pull up (deselected when undriven)
-assign bidir_pd[16:14]  = 3'b010;               // sck: pull down (idle low)
+assign bidir_pu[16:14]  = 3'b011;               // cs, sck: pull up
+assign bidir_pd[16:14]  = 3'b000;               // no pull down
 //assign bidir_in[16:14] dont care
 assign bidir_out[16:14] = {spi_sdo, spi_sck, spi_cs};
  
@@ -166,22 +169,21 @@ assign spi_sdi          = bidir_in[17];
 // ########################################
  
 //  - xip_cs_n [18], xip_sck [19]
-assign bidir_oe[19:18]  = '1;                   // output TODO: check ifhigh-z ok; & {2{pad_oe_en}};
+assign bidir_oe[19:18]  = {2{pad_oe_en}};       // output; high-Z in reset
 assign bidir_cs[19:18]  = '0;                   // dont care; cmos buffer
 assign bidir_sl[19:18]  = '0;                   // fast slew rate
 assign bidir_ie[19:18]  = '0;                   // input disable
-assign bidir_pu[19:18]  = '0; // TODO 2'b01;                // cs_n: pull up (deselected when undriven)
-assign bidir_pd[19:18]  = '0; // TODO 2'b10;                // sck: pull down (idle low, mode 0)
+assign bidir_pu[19:18]  = 2'b01;                // cs_n: pull up (deselected when undriven)
+assign bidir_pd[19:18]  = 2'b10;                // sck: pull down (idle low, mode 0)
 //assign bidir_in[19:18] dont care
 assign bidir_out[19:18] = {xip_sck, xip_cs_n};
  
-//  - xip_sd i/o
 assign bidir_cs[23:20]  = '0;                   // cmos buffer (timing critical)
 assign bidir_sl[23:20]  = '0;                   // fast slew rate
 assign bidir_pu[23:20]  = '1;                   // pull up
 assign bidir_pd[23:20]  = '0;                   // no pull down
- 
-assign bidir_oe[23:20]  = xip_oen; // TODO & {4{pad_oe_en}};     // output enable; high-Z in reset
+
+assign bidir_oe[23:20]  = xip_oen & {4{pad_oe_en}};     // output enable; high-Z in reset
 assign bidir_ie[23:20]  = ~bidir_oe[23:20];     // input: ~output (IE=OE=1 disallowed)
 assign bidir_out[23:20] = xip_sdo;              // output data
 assign xip_sdi          = bidir_in[23:20];      // input data
