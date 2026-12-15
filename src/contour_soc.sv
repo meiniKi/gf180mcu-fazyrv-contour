@@ -1,8 +1,8 @@
 // Copyright (c) 2025 Meinhard Kissich
 // SPDX-License-Identifier: MIT
 // -----------------------------------------------------------------------------
-// File  :  hachure_soc.sv
-// Usage :  FazyRV hachure SoC
+// File  :  contour_soc.sv
+// Usage :  FazyRV contour SoC
 //
 // Ports
 //  - clk_i               System clock
@@ -59,7 +59,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 
-module hachure_soc (
+module contour_soc (
   `ifdef USE_POWER_PINS
   inout  wire         VDD,
   inout  wire         VSS,

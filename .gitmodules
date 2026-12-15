@@ -31,3 +31,6 @@
 [submodule "ip/FazyRVE"]
 	path = ip/FazyRVE
 	url = https://github.com/meiniKi/FazyRV.git
+[submodule "ip/EF_PSRAM_CTRL"]
+	path = ip/EF_PSRAM_CTRL
+	url = https://github.com/meiniKi/EF_PSRAM_CTRL.git
