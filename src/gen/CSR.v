@@ -502,7 +502,7 @@ module CSR #(
     if (1) begin : g_gppd
       rggen_bit_field #(
         .WIDTH          (10),
-        .INITIAL_VALUE  (10'h000),
+        .INITIAL_VALUE  (10'h3ff),
         .SW_WRITE_ONCE  (0),
         .TRIGGER        (0)
       ) u_bit_field (
