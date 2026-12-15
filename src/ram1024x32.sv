@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: MIT
 // -----------------------------------------------------------------------------
 // File  :  ram1024x32.sv
+// Usage :  32-bit wide RAM built from four ram1024x8 (4 KiB).
 //
 // Ports
 //  - clk_i   Clock input
+//  - cen_i   Chip enable, low active.
 //  - wen_i   Write enable, high active.
 //  - sel_i   Select byte to write.
 //  - adr_i   Address input
 //  - dat_i   Write data input
-//  - dat_o   Read data output 
+//  - dat_o   Read data output
 // -----------------------------------------------------------------------------
 
 `timescale 1ns/1ps
@@ -24,7 +26,7 @@ module ram1024x32 (
   input  logic         cen_i,
   input  logic         wen_i,
   input  logic [ 3:0]  sel_i,
-  input  logic [ 8:0]  adr_i,
+  input  logic [ 9:0]  adr_i,
   input  logic [31:0]  dat_i,
   output logic [31:0]  dat_o
 );
