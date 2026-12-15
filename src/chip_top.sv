@@ -266,6 +266,11 @@ module chip_top #(
     // wafer.space logo - can be removed if desired
     (* keep *) gf180mcu_ws_ip__logo wafer_space_logo ();
 
+    // fazyrv logo
+    (* keep *)
+    gf180mcu_fazyrv_ip__logo fazyrv_logo ();
+
+
 endmodule
 
 `default_nettype wire

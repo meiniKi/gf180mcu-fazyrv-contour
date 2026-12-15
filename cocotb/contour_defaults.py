@@ -215,6 +215,7 @@ def sim_setup(test_module, firmware):
             root / "ip/MS_QSPI_XIP_CACHE/hdl/rtl/bus_wrappers/MS_QSPI_XIP_CACHE_ahbl.v",
             root / "ip/EF_PSRAM_CTRL/hdl/rtl/EF_PSRAM_CTRL.v",
             root / "ip/EF_PSRAM_CTRL/hdl/rtl/bus_wrapper/EF_PSRAM_CTRL_AHBL.v",
+            root / "ip/gf180mcu_fazyrv_ip__logo/vh/gf180mcu_fazyrv_ip__logo.v",
         ]
 
     # IO pad models

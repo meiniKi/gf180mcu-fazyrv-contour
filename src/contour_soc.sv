@@ -541,8 +541,8 @@ assign irq_rise = |(irq_src & ~irq_src_d_r);
 
 logic [63:0] time_r;
 
-`ifndef SYNTHESIS
-initial time_r = '0;   // simulation only: no reset in hardware
+`ifdef SIM
+initial time_r = '0;
 `endif
 
 always_ff @(posedge clk_p) begin
@@ -694,7 +694,7 @@ wb_ahbl_bridge i_xip_bridge (
 /* verilator lint_on PINCONNECTEMPTY */
 
 MS_QSPI_XIP_CACHE_ahbl #(
-  .NUM_LINES ( 8  ),
+  .NUM_LINES ( 16 ),
   .LINE_SIZE ( 16 )
 ) i_MS_QSPI_XIP_CACHE_ahbl (
     // AHB-Lite Interface
