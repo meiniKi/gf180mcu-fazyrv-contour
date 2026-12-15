@@ -2,7 +2,7 @@
 DESIGN_NAME: frv_8
 VERILOG_FILES: dir::frv_8_nl.sv
 CLOCK_PORT: clk_i
-CLOCK_PERIOD: 33
+CLOCK_PERIOD: 25
 
 FP_SIZING: relative
 #DIE_AREA: [0.0, 0.0, 600, 440]
