@@ -14,12 +14,12 @@ nl:
 
 macro:
 	yosys -s prep.ys
-	librelane config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk
+	librelane config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --scl ${SCL}
 .PHONY: macro
 
 macro-nodrc:
 	yosys -s prep.ys
-	librelane config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip KLayout.DRC --skip Magic.DRC
+	librelane config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --scl ${SCL} --skip KLayout.DRC --skip Magic.DRC
 .PHONY: macro-nodrc
 
 copy:

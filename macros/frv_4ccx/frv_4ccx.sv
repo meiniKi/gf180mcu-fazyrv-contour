@@ -64,12 +64,12 @@ fazyrv_top #(
   .wb_dmem_adr_o ( wb_dmem_adr_o  ),
   .wb_dmem_dat_o ( wb_dmem_dat_o  ),
 
-  .ccx_rs_a_o     ( .ccx_rs_a_o   ),
-  .ccx_rs_b_o     ( .ccx_rs_b_o   ),
-  .ccx_res_i      ( .ccx_res_i    ),
-  .ccx_sel_o      ( .ccx_sel_o    ),
-  .ccx_req_o      ( .ccx_req_o    ),
-  .ccx_resp_i     ( .ccx_resp_i   )
+  .ccx_rs_a_o     ( ccx_rs_a_o    ),
+  .ccx_rs_b_o     ( ccx_rs_b_o    ),
+  .ccx_res_i      ( ccx_res_i     ),
+  .ccx_sel_o      ( ccx_sel_o     ),
+  .ccx_req_o      ( ccx_req_o     ),
+  .ccx_resp_i     ( ccx_resp_i    )
 );
 
 endmodule
