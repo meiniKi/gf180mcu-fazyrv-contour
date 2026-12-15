@@ -89,12 +89,12 @@ MACROS:
       "*_tt_025C_3v30":
         - dir::../macros/frv_1/final/lib/max_tt_025C_3v30/frv_1__max_tt_025C_3v30.lib
       "*_ff_n40C_3v60":
-        - dir::../macros/frv_1/final/lib/max_ff_n40C_3v60/frv_1__min_ff_n40C_3v60.lib
+        - dir::../macros/frv_1/final/lib/max_ff_n40C_3v60/frv_1__max_ff_n40C_3v60.lib
       "*_ss_125C_3v00":
         - dir::../macros/frv_1/final/lib/max_ss_125C_3v00/frv_1__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_1:
-        location: [2640, 1600]
+        location: [2640, 1550]
         orientation: N
 
   frv_1csr:
@@ -108,7 +108,7 @@ MACROS:
       "*_tt_025C_3v30":
         - dir::../macros/frv_1csr/final/lib/max_tt_025C_3v30/frv_1csr__max_tt_025C_3v30.lib
       "*_ff_n40C_3v60":
-        - dir::../macros/frv_1csr/final/lib/max_ff_n40C_3v60/frv_1csr__min_ff_n40C_3v60.lib
+        - dir::../macros/frv_1csr/final/lib/max_ff_n40C_3v60/frv_1csr__max_ff_n40C_3v60.lib
       "*_ss_125C_3v00":
         - dir::../macros/frv_1csr/final/lib/max_ss_125C_3v00/frv_1csr__max_ss_125C_3v00.lib
     instances:
@@ -127,12 +127,12 @@ MACROS:
       "*_tt_025C_3v30":
         - dir::../macros/frv_4ccx/final/lib/max_tt_025C_3v30/frv_4ccx__max_tt_025C_3v30.lib
       "*_ff_n40C_3v60":
-        - dir::../macros/frv_4ccx/final/lib/max_ff_n40C_3v60/frv_4ccx__min_ff_n40C_3v60.lib
+        - dir::../macros/frv_4ccx/final/lib/max_ff_n40C_3v60/frv_4ccx__max_ff_n40C_3v60.lib
       "*_ss_125C_3v00":
         - dir::../macros/frv_4ccx/final/lib/max_ss_125C_3v00/frv_4ccx__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_4ccx:
-        location: [1600, 1600]
+        location: [1600, 1500]
         orientation: N
 
   frv_8:
@@ -146,7 +146,7 @@ MACROS:
       "*_tt_025C_3v30":
         - dir::../macros/frv_8/final/lib/max_tt_025C_3v30/frv_8__max_tt_025C_3v30.lib
       "*_ff_n40C_3v60":
-        - dir::../macros/frv_8/final/lib/max_ff_n40C_3v60/frv_8__min_ff_n40C_3v60.lib
+        - dir::../macros/frv_8/final/lib/max_ff_n40C_3v60/frv_8__max_ff_n40C_3v60.lib
       "*_ss_125C_3v00":
         - dir::../macros/frv_8/final/lib/max_ss_125C_3v00/frv_8__max_ss_125C_3v00.lib
     instances:
@@ -172,16 +172,16 @@ MACROS:
     instances:
       # Make sure to specify the SRAMs in pdn_cfg.tcl
       i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[3].u_ram.sram_0:
-        location: [ 577.845, 1401.339]
+        location: [  578, 1401]
         orientation: N
       i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[2].u_ram.sram_0:
-        location: [ 577.845, 577]
+        location: [  578,  577]
         orientation: N
       i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[1].u_ram.sram_0:
-        location: [ 1015.487, 1401.339]
+        location: [ 1015, 1401]
         orientation: N
       i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[0].u_ram.sram_0:
-        location: [ 1015.487, 577]
+        location: [ 1015,  577]
         orientation: N
 
 # This is an alternative method compared to

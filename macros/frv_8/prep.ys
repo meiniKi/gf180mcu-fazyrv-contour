@@ -3,6 +3,7 @@ read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_fadd.v
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_cmp.v
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_decode.sv
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_decode_mem1.sv
+read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_align.sv
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_rvc.sv
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_alu.sv
 read_verilog -sv -defer ../../ip/FazyRV/rtl/fazyrv_cntrl.sv

@@ -32,6 +32,42 @@ DESIGN_NAME: chip_top
 VERILOG_FILES:
 - dir::../src/chip_top.sv
 - dir::../src/chip_core.sv
+- dir::../ip/rggen-verilog-rtl/rggen_mux.v
+- dir::../ip/rggen-verilog-rtl/rggen_bit_field.v
+- dir::../ip/rggen-verilog-rtl/rggen_default_register.v
+- dir::../ip/rggen-verilog-rtl/rggen_adapter_common.v
+- dir::../ip/rggen-verilog-rtl/rggen_register_common.v
+- dir::../ip/rggen-verilog-rtl/rggen_wishbone_adapter.v
+- dir::../ip/rggen-verilog-rtl/rggen_address_decoder.v
+- dir::../ip/rggen-verilog-rtl/rggen_or_reducer.v
+- dir::../src/reset_sync.sv
+- dir::../src/gen/CSR.v
+- dir::../ip/verilog-arbiter/src/arbiter.v
+- dir::../ip/wb_intercon/rtl/verilog/wb_cdc.v
+- dir::../ip/wb_intercon/rtl/verilog/wb_arbiter.v
+- dir::../ip/wb_intercon/rtl/verilog/wb_data_resize.v
+- dir::../ip/wb_intercon/rtl/verilog/wb_mux.v    
+- dir::../src/gen/wb_intercon.v
+- dir::../src/ram1024x8.sv
+- dir::../src/ram1024x32.sv
+- dir::../src/wb_ram.sv
+- dir::../src/clk_gate.sv
+- dir::../src/wb_ahbl_bridge.sv
+- dir::../src/contour_soc.sv
+- dir::../ip/EF_IP_UTIL/hdl/ef_util_lib.v
+- dir::../ip/EF_UART/hdl/rtl/EF_UART.v
+- dir::../ip/EF_UART/hdl/rtl/bus_wrappers/EF_UART_WB.v
+- dir::../ip/EF_SPI/hdl/rtl/spi_master.v
+- dir::../ip/EF_SPI/hdl/rtl/EF_SPI.v
+- dir::../ip/EF_SPI/hdl/rtl/bus_wrappers/EF_SPI_WB.v
+- dir::../ip/ahb3lite_wb_bridge/wb_to_ahb3lite.v
+- dir::../ip/MS_QSPI_XIP_CACHE/hdl/rtl/MS_QSPI_XIP_CACHE.v
+- dir::../ip/MS_QSPI_XIP_CACHE/hdl/rtl/bus_wrappers/MS_QSPI_XIP_CACHE_ahbl.v
+- dir::../ip/EF_PSRAM_CTRL/hdl/rtl/EF_PSRAM_CTRL.v
+- dir::../ip/EF_PSRAM_CTRL/hdl/rtl/bus_wrapper/EF_PSRAM_CTRL_AHBL.v
+
+VERILOG_INCLUDE_DIRS:
+- dir::../ip/rggen-verilog-rtl
 
 # Enable plugin for better SystemVerilog support
 # USE_SLANG: True

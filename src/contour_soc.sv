@@ -492,34 +492,21 @@ assign {  clk_c_frv_1,
           clk_c_frv_8,
           clk_c_frv_1csr } = cg_clks;
 
-`ifndef NO_CLOCK_GATES
+
 genvar i;
 generate
   for (i = 0; i < N_CORES; i = i + 1) begin : i_cg
-    gf180mcu_fd_sc_mcu7t5v0__icgtp_4 i_cg (
-      `ifdef USE_POWER_PINS
-      .VDD  ( VDD           ),
-      .VSS  ( VSS           ),
-      .VNW  ( VDD           ),
-      .VPW  ( VSS           ),
-      `endif
-      .TE   ( 1'b0          ),
-      .E    ( cg_enables[i] ),
-      .CLK  ( clk_i         ),
-      .Q    ( cg_clks[i]    )
+    clk_gate i_clk_gate (
+    `ifdef USE_POWER_PINS
+      .VDD  ( VDD             ),
+      .VSS  ( VSS             ),
+    `endif
+      .clk_i  ( clk_i         ),
+      .en_i   ( cg_enables[i] ),
+      .gclk_o ( cg_clks[i]    )
     );
   end
 endgenerate
-
-`else
-genvar i;
-generate
-for (i = 0; i < N_CORES; i = i + 1) begin : i_cg
-  assign cg_clks[i] = cg_enables[i] & clk_i;
-end
-endgenerate
-
-`endif
 
 
 //   mmmmm
