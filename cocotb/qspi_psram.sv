@@ -2,18 +2,22 @@
 // SPDX-License-Identifier: MIT
 // -----------------------------------------------------------------------------
 // File  :  qspi_psram.sv
-// Usage :  Very basic QSPI PSRAM Model. The model requires a 
-//			_SPI Quad Mode Enable Operation_ ('h35) after power up and only
-//			supports QSPI read ('h0B) and write ('h38) operations
+// Usage :  Very basic QSPI PSRAM Model (APS6404-like command set).
+//          After power up the model is in SPI mode and supports
+//            - read  ('h03): 24-bit address, data on io1, no wait cycles
+//            - write ('h02): 24-bit address, data on io0
+//            - enter QPI mode ('h35)
+//          In QPI mode (commands, address, and data on io[3:0]) it supports
+//            - read  ('h0B) with DUMMY_CYCLES wait cycles
+//            - write ('h38)
+//            - exit QPI mode ('hF5)
+//          The mode is kept when cs_in is high, like a real PSRAM.
 // Param
 //  - DEPTH     Memory size in bytes
 //
-// Limations
-//  - requires that sck_i continues for at least one clock cylce after cs_in high
-//
 // Ports
 //  - sck_i     Serial clock
-//  - cs_in     Low active chip select
+//  - cs_in     Low active chip select; high resets the command state
 //  - io0_io    serial in,  qspi io0
 //  - io1_io    serial out, qspi io1
 //  - io2_io    qspi io2
@@ -32,8 +36,11 @@ module qspi_psram #( parameter DEPTH=128 )(
 );
 
 localparam CMD_QSPI_UNLOCK = 'h35;
+localparam CMD_QSPI_EXIT   = 'hF5;
 localparam CMD_QSPI_READ   = 'h0B;
 localparam CMD_QSPI_WRITE  = 'h38;
+localparam CMD_SPI_READ    = 'h03;
+localparam CMD_SPI_WRITE   = 'h02;
 
 localparam DUMMY_CYCLES = 4;
 
@@ -62,20 +69,23 @@ initial begin
 end
 
 logic [7:0] mem_byte_r, mem_byte_n;
-
 logic qspi_unlocked_n, qspi_unlocked_r = 0;
 
-enum int unsigned {CMD=0, ADR, DUMMY, READ, WRITE, WAIT} state_r, state_n;
+enum int unsigned {CMD=0, ADR, DUMMY, READ, WRITE, WAIT} state_r = CMD, state_n;
 
 logic [7:0]   cmd_r, cmd_n;
 logic [23:0]  adr_r, adr_n;
 logic [7:0]   dat_r, dat_n;
 
-int cnt_r, cnt_n;
+int cnt_r = 0, cnt_n;
+
+// last count of a byte: 2 nibbles (QPI) or 8 bits (SPI)
+logic [3:0] last_cnt;
+assign last_cnt = qspi_unlocked_r ? 'd1 : 'd7;
 
 always @(negedge sck_i) begin
   if (state_r == READ) begin
-    #5 
+    #5
     io0_o <= io0_o_pre;
     io1_o <= io1_o_pre;
     io2_o <= io2_o_pre;
@@ -88,10 +98,10 @@ always @(negedge sck_i) begin
   end
 end
 
-assign io0_oen = ~cs_in & (state_r == READ);
+assign io0_oen = ~cs_in & (state_r == READ) & qspi_unlocked_r;
 assign io1_oen = ~cs_in & (state_r == READ);
-assign io2_oen = ~cs_in & (state_r == READ);
-assign io3_oen = ~cs_in & (state_r == READ);
+assign io2_oen = ~cs_in & (state_r == READ) & qspi_unlocked_r;
+assign io3_oen = ~cs_in & (state_r == READ) & qspi_unlocked_r;
 
 assign io0_io = io0_oen ? io0_o : 1'bz;
 assign io1_io = io1_oen ? io1_o : 1'bz;
@@ -99,63 +109,79 @@ assign io2_io = io2_oen ? io2_o : 1'bz;
 assign io3_io = io3_oen ? io3_o : 1'bz;
 
 logic [7:0] current_read;
-assign current_read = mem_r[adr_r]; 
+assign current_read = mem_r[adr_r];
 
-always @(posedge sck_i) begin
-  cnt_r           <= cnt_n;
-  cmd_r           <= cmd_n;
-  adr_r           <= adr_n;
-  dat_r           <= dat_n;
-  state_r         <= state_n;
-  qspi_unlocked_r <= qspi_unlocked_n;
-  mem_byte_r      <= mem_byte_n;
+// cs_in high resets the command state; no extra clock is needed
+always @(posedge sck_i or posedge cs_in) begin
+  if (cs_in) begin
+    cnt_r           <= 'd0;
+    state_r         <= CMD;
+  end else begin
+    cnt_r           <= cnt_n;
+    cmd_r           <= cmd_n;
+    adr_r           <= adr_n;
+    dat_r           <= dat_n;
+    state_r         <= state_n;
+    qspi_unlocked_r <= qspi_unlocked_n;
+    mem_byte_r      <= mem_byte_n;
 
-  if ((state_r == WRITE) && (cnt_r == 'd1) && ~cs_in) begin
-    mem_r[adr_r]  <= mem_byte_n;
+    if ((state_r == WRITE) && (cnt_r == last_cnt)) begin
+      mem_r[adr_r]  <= mem_byte_n;
+    end
   end
 end
 
 always_comb begin
   state_n         = state_r;
   cnt_n           = cnt_r;
+  cmd_n           = cmd_r;
   adr_n           = adr_r;
   dat_n           = dat_r;
   qspi_unlocked_n = qspi_unlocked_r;
   mem_byte_n      = mem_byte_r;
+  {io3_o_pre, io2_o_pre, io1_o_pre, io0_o_pre} = 4'b0;
 
   if (~cs_in) begin
     case (state_r)
       CMD: begin
         cnt_n = cnt_r + 'd1;
-
         if (qspi_unlocked_r)  cmd_n = {cmd_r[3:0], io3_io, io2_io, io1_io, io0_io};
         else                  cmd_n = {cmd_r[6:0], io0_io};
 
+        // QPI: command in two nibbles
         if (qspi_unlocked_r & (cnt_r == 'd1)) begin
           cnt_n   = 'd0;
           state_n = WAIT;
-          if (({cmd_r[3:0], io3_io, io2_io, io1_io, io0_io} == CMD_QSPI_READ) |
-              ({cmd_r[3:0], io3_io, io2_io, io1_io, io0_io} == CMD_QSPI_WRITE) ) begin
+          if ((cmd_n == CMD_QSPI_READ) | (cmd_n == CMD_QSPI_WRITE)) begin
             state_n         = ADR;
           end
+          if (cmd_n == CMD_QSPI_EXIT) begin
+            qspi_unlocked_n = 0;
+          end
         end
-        if (cnt_r == 'd7) begin
+
+        // SPI: command in eight bits
+        if (~qspi_unlocked_r & (cnt_r == 'd7)) begin
           cnt_n   = 'd0;
           state_n = WAIT;
-          if ({cmd_r[6:0], io0_io} == CMD_QSPI_UNLOCK) begin
+          if (cmd_n == CMD_QSPI_UNLOCK) begin
             qspi_unlocked_n = 1;
-            state_n         = WAIT;
+          end
+          if ((cmd_n == CMD_SPI_READ) | (cmd_n == CMD_SPI_WRITE)) begin
+            state_n         = ADR;
           end
         end
       end
       // ---
       ADR: begin
         cnt_n = cnt_r + 'd1;
-        adr_n = {adr_r[19:0], io3_io, io2_io, io1_io, io0_io};
-        if (cnt_r == 'd5) begin
+        if (qspi_unlocked_r) adr_n = {adr_r[19:0], io3_io, io2_io, io1_io, io0_io};
+        else                 adr_n = {adr_r[22:0], io0_io};
+        if (cnt_r == (qspi_unlocked_r ? 'd5 : 'd23)) begin
           cnt_n       = 'd0;
-          if (cmd_r == CMD_QSPI_WRITE)  state_n = WRITE;
-          else                          state_n = DUMMY;
+          if ((cmd_r == CMD_QSPI_WRITE) | (cmd_r == CMD_SPI_WRITE)) state_n = WRITE;
+          else if (cmd_r == CMD_SPI_READ)                           state_n = READ;
+          else                                                      state_n = DUMMY;
         end
       end
       // ---
@@ -169,20 +195,24 @@ always_comb begin
       // ---
       WRITE: begin
         cnt_n = cnt_r + 'd1;
-        dat_n = {dat_r[3:0], io3_io, io2_io, io1_io, io0_io};
-        if (cnt_r == 'd1) begin
-          mem_byte_n = {dat_r[3:0], io3_io, io2_io, io1_io, io0_io};
+        if (qspi_unlocked_r) dat_n = {dat_r[3:0], io3_io, io2_io, io1_io, io0_io};
+        else                 dat_n = {dat_r[6:0], io0_io};
+        if (cnt_r == last_cnt) begin
+          mem_byte_n = dat_n;
           cnt_n = 'd0;
           adr_n = adr_r + 'd1;
         end
       end
       // ---
       READ: begin
-        //mem_byte_n = mem_r[adr_r];
         cnt_n = cnt_r + 'd1;
-        if (cnt_r == 'd0) {io3_o_pre, io2_o_pre, io1_o_pre, io0_o_pre} = current_read[7:4];
-        else              {io3_o_pre, io2_o_pre, io1_o_pre, io0_o_pre} = current_read[3:0];
-        if (cnt_r == 'd1) begin
+        if (qspi_unlocked_r) begin
+          if (cnt_r == 'd0) {io3_o_pre, io2_o_pre, io1_o_pre, io0_o_pre} = current_read[7:4];
+          else              {io3_o_pre, io2_o_pre, io1_o_pre, io0_o_pre} = current_read[3:0];
+        end else begin
+          io1_o_pre = current_read[7 - cnt_r];
+        end
+        if (cnt_r == last_cnt) begin
           cnt_n = 'd0;
           adr_n = adr_r + 'd1;
         end
@@ -194,9 +224,6 @@ always_comb begin
       default: begin
       end
     endcase
-  end else begin
-    state_n = CMD;
-    cnt_n   = 'd0;
   end
 end
 
@@ -214,7 +241,6 @@ always_comb begin
   endcase
 end
 `endif
-
 
 // Adopted from SERV
 `ifdef SIGNATURE

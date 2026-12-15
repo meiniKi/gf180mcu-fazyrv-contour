@@ -200,6 +200,7 @@ def sim_setup(test_module, firmware):
             root / "src/ram1024x8.sv",
             root / "src/ram1024x32.sv",
             root / "src/wb_ram.sv",
+            root / "src/clk_gate.sv",
             root / "src/wb_ahbl_bridge.sv",
             root / "src/contour_soc.sv",
             # Peripherals
