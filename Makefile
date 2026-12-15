@@ -92,16 +92,33 @@ defines:
 .PHONY: defines
 
 macro-nl: clone-pdk defines
-	$(MAKE) -C macros/frv_1 PDK_ROOT="$(PDK_ROOT)" PDK="${PDK}" nl
+	$(MAKE) -C macros/frv_1 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} nl && \
+	$(MAKE) -C macros/frv_1csr PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} nl && \
+	$(MAKE) -C macros/frv_4ccx PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} nl && \
+	$(MAKE) -C macros/frv_8 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} nl
 .PHONY: macro-nl
 
 librelane-macro: clone-pdk defines
-	$(MAKE) -C macros/frv_1 PDK_ROOT="$(PDK_ROOT)" PDK="${PDK}" macro
+	$(MAKE) -C macros/frv_1 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro && \
+	$(MAKE) -C macros/frv_1csr PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro && \
+	$(MAKE) -C macros/frv_4ccx PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro && \
+	$(MAKE) -C macros/frv_8 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro
 .PHONY: librelane-macro
 
+#	$(MAKE) -C macros/frv_1 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro-nodrc & \
+#	$(MAKE) -C macros/frv_1csr PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro-nodrc & \
+#	$(MAKE) -C macros/frv_4ccx PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro-nodrc & \
+
 librelane-macro-nodrc: clone-pdk defines
-	$(MAKE) -C macros/frv_1 PDK_ROOT="$(PDK_ROOT)" PDK="${PDK}" macro-nodrc
+	$(MAKE) -C macros/frv_8 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} macro-nodrc
 .PHONY: librelane-macro-nodrc
+
+copy-macro:
+	$(MAKE) -C macros/frv_1 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} copy && \
+	$(MAKE) -C macros/frv_1csr PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} copy && \
+	$(MAKE) -C macros/frv_4ccx PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} copy && \
+	$(MAKE) -C macros/frv_8 PDK=${PDK} PDK_ROOT=${PDK_ROOT} SCL=${SCL} copy
+.PHONY: copy-macro
 
 librelane: clone-pdk defines ## Run LibreLane flow (synthesis, PnR, verification)
 	SRAM_DEFINE=${SRAM_DEFINE} librelane ${LIBRELANE_CONFIGS} ${LIBRELANE_OPTS} --save-views-to $(MAKEFILE_DIR)/final
