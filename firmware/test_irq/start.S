@@ -1,8 +1,4 @@
-// Boot code shared by all cores. The cores start at 0x10 (frv_1), 0x20 (frv_4ccx),
-// 0x30 (frv_8), and 0x40 (frv_1csr), i.e., inside the nop sled below.
 // Only x1..x15 are used so that the image also runs on the RV32E core.
-
-
 
 .section .text
 .global _start

@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: © 2025 Project Template Contributors
+# SPDX-FileCopyrightText: © 2026 Project Contributors
 # SPDX-License-Identifier: Apache-2.0
 
 import os

@@ -10,7 +10,6 @@ MAKEHEX = ../makehex.py
 LINK = ../riscv.ld
 START = start.S
 
-# Common subset of all cores (frv_1 is RV32E)
 ARCH ?= rv32e_zicsr
 ABI  ?= ilp32e
 

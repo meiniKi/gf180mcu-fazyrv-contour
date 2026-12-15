@@ -1,154 +1,224 @@
-# gf180mcu Project Template
+# gf180mcu FazyRV Contour SoC
 
-Project template for wafer.space MPW runs using the gf180mcu PDK.
+> [!NOTE]
+> This work is derived from [FazyRV Hachure SoC](https://github.com/meiniKi/gf180mcu-fazyrv-hachure). The project involves the use of AI to support the adaptations of the design and verificaton code to the new requirements. Generated parts are adapted where necessary. 
 
-## Dependencies
+## Boot Addresses
 
-Too manage all dependencies, the project template includes a Nix shell with all the required tools.
-Install Nix and LibreLane by following the Nix-based installation instructions: https://librelane.readthedocs.io/en/latest/installation/nix_installation/index.html
-To activate the shell, simply run `nix-shell` in the root directory of this repository. The subsequent steps assume that you are in the Nix shell of the project template.
+The boot addresses are offset to allow each core to execute its own firmware.
 
-## Prerequisites
+| Core                     | Instance    | Boot Addr |
+| ------------------------ | ----------- | --------- |
+| FazyRV 1-bit E           | i_frv_1     | 0x10      |
+| FazyRV 4-bit I, CCX      | i_frv_4ccx  | 0x20      |
+| FazyRV 8-bit IC          | i_frv_8     | 0x30      |
+| FazyRV 1-bit I, CSR      | i_frv_1csr  | 0x40      |
 
-The project template uses the open-pdks gf180mcuD variant of the PDK.
-To clone the latest compatible PDK version via [Ciel](https://github.com/fossi-foundation/ciel), run `make clone-pdk`.
+## Pin Map
 
-## Implement the Design
+Pin map of the top-level chip.
 
-With the Nix shell enabled, run the implementation:
+| Pad           | Pin               | Package | Dir | Description                    |
+| ------------- | ----------------- | ------- | --- | ------------------------------ |
+| clk_pad       | clk_i             | S[0]    | in  | System clock                   |
+| rst_n_pad     | rst_in            | S[1]    | in  | System reset (low active)      |
+| bidir_PAD[0]  | en_frv_1          | S[2]    | in  | Enable respective core         |
+| bidir_PAD[1]  | en_frv_4ccx       | S[3]    | in  | Enable respective core         |
+| bidir_PAD[2]  | en_frv_8          | S[6]    | in  | Enable respective core         |
+| bidir_PAD[3]  | en_frv_1x         | S[7]    | in  | Enable respective core         |
+| bidir_PAD[4]  | int               | S[8]    | in  | Interrupt (rising edge)        |
+| bidir_PAD[5]  | trap              | S[9]    | out | i_frv_1csr is entering a trap  |
+| bidir_PAD[6]  | gpio[0]           | S[10]   | io  | General Purpose I/O            |
+| bidir_PAD[7]  | gpio[1]           | S[11]   | io  | General Purpose I/O            |
+| bidir_PAD[8]  | gpio[2]           | S[12]   | io  | General Purpose I/O            |
+| bidir_PAD[9]  | gpio[3]           | S[13]   | io  | General Purpose I/O            |
+| bidir_PAD[10] | gpio[4]           | S[14]   | io  | General Purpose I/O            |
+| bidir_PAD[11] | gpio[5]           | S[15]   | io  | General Purpose I/O            |
+| bidir_PAD[12] | gpio[6]           | S[16]   | io  | General Purpose I/O            |
+| bidir_PAD[13] | gpio[7]           | S[17]   | io  | General Purpose I/O            |
+| bidir_PAD[14] | spi_cs            | S[20]   | out | SPI chip select (low active)   |
+| bidir_PAD[15] | spi_sck           | S[21]   | out | SPI clock                      |
+| bidir_PAD[16] | spi_sdo           | S[22]   | out | SPI data out                   |
+| bidir_PAD[17] | spi_sdi           | S[23]   | in  | SPI data in                    |
+| bidir_PAD[18] | xip_cs_n          | O[2]    | out | XIP chip select                |
+| bidir_PAD[19] | xip_sck           | O[3]    | out | XIP clock                      |
+| bidir_PAD[20] | xip_sdi[0]        | O[4]    | io  | XIP bidir data                 |
+| bidir_PAD[21] | xip_sdi[1]        | O[5]    | io  | XIP bidir data                 |
+| bidir_PAD[22] | xip_sdi[2]        | O[6]    | io  | XIP bidir data                 |
+| bidir_PAD[23] | xip_sdi[3]        | O[7]    | io  | XIP bidir data                 |
+| bidir_PAD[24] | gpio[8]           | O[8]    | io  | General Purpose I/O            |
+| bidir_PAD[25] | gpio[9]           | O[9]    | io  | General Purpose I/O            |
+| inputs[3]     | ccx4_res[0]       | W[2]    | in  | CCX result chunk               |
+| inputs[2]     | ccx4_res[1]       | W[3]    | in  | CCX result chunk               |
+| inputs[1]     | ccx4_res[2]       | W[4]    | in  | CCX result chunk               |
+| inputs[0]     | ccx4_res[3]       | W[5]    | in  | CCX result chunk               |
+| bidir_PAD[45] | ccx4_sel[0]       | N[0]    | out | CCX cinsn select               |
+| bidir_PAD[44] | ccx4_sel[1]       | N[1]    | out | CCX cinsn select               |
+| bidir_PAD[43] | ccx4_req          | N[2]    | out | CCX request                    |
+| bidir_PAD[42] | ccx4_resp         | N[3]    | in  | CCX handshaking                |
+| bidir_PAD[41] | ccx4_rs_a[0]      | N[6]    | out | CCX operand a chunk            |
+| bidir_PAD[40] | ccx4_rs_a[1]      | N[7]    | out | CCX operand a chunk            |
+| bidir_PAD[39] | ccx4_rs_a[2]      | N[8]    | out | CCX operand a chunk            |
+| bidir_PAD[38] | ccx4_rs_a[3]      | N[9]    | out | CCX operand a chunk            |
+| bidir_PAD[37] | ccx4_rs_b[0]      | N[10]   | out | CCX operand b chunk            |
+| bidir_PAD[36] | ccx4_rs_b[1]      | N[11]   | out | CCX operand b chunk            |
+| bidir_PAD[35] | ccx4_rs_b[2]      | N[12]   | out | CCX operand b chunk            |
+| bidir_PAD[34] | ccx4_rs_b[3]      | N[13]   | out | CCX operand b chunk            |
+| bidir_PAD[33] | uart_rx           | N[14]   | in  | UART RX input                  |
+| bidir_PAD[32] | uart_tx           | N[15]   | out | UART TX output                 |
+| bidir_PAD[31] | psram_cs_n        | N[16]   | out | PSRAM chip select              |
+| bidir_PAD[30] | psram_sck         | N[17]   | out | PSRAM clock                    |
+| bidir_PAD[29] | psram_sdio[0]     | N[20]   | io  | PSRAM bidir data               |
+| bidir_PAD[28] | psram_sdio[1]     | N[21]   | io  | PSRAM bidir data               |
+| bidir_PAD[27] | psram_sdio[2]     | N[22]   | io  | PSRAM bidir data               |
+| bidir_PAD[26] | psram_sdio[3]     | N[23]   | io  | PSRAM bidir data               |
 
-```
+
+## Memory Map
+
+Addresses of peripherals connected to the Wishbone bus. All peripherals are reachable from any FazyRV core.
+
+| Base Address | Name      | Description                    |
+| ------------ | --------- | ------------------------------ |
+| 0x0000_0000  | XIP_ROM   | QSPI XIP ROM                   |
+| 0x1000_0000  | PSRAM     | QSPI PSRAM                     |
+| 0x2000_0000  | RAM       | On-Chip RAM (4 KiB)            |
+| 0x3000_0000  | UART      | UART Peripheral                |
+| 0x4000_0000  | SPI       | SPI Peripheral                 |
+| 0x5000_0000  | CSRs      | GPIOs, IRQs                    |
+
+
+## CSR Map
+
+| Name                | Offset | Usage                   |
+| :------------------ | :----- | :---------------------- |
+| [GPI](#CSR-GPI)     | 0x00   | GPIO input value        |
+| [GPO](#CSR-GPO)     | 0x04   | GPIO output value       |
+| [GPOE](#CSR-GPOE)   | 0x08   | GPIO output enable      |
+| [GPCS](#CSR-GPCS)   | 0x0c   | GPIO input type         |
+| [GPSL](#CSR-GPSL)   | 0x10   | GPIO slew rate          |
+| [GPPU](#CSR-GPPU)   | 0x14   | GPIO pull up            |
+| [GPPD](#CSR-GPPD)   | 0x18   | GPIO pull down          |
+| [Irqs](#CSR-Irqs)   | 0x1c   | IRQ flags               |
+
+
+### <div id="CSR-GPI"></div>GPI: 0x00
+
+Input value of the GPIO pins (synchronized).
+
+| Name     | Bits    | type     | initial_value | Comment |
+| :------- | :------ | :------- | :------------ | :------ |
+| gpi      | [9:0]   | ro       |               |         |
+| reserved | [31:10] | reserved |               |         |
+
+
+### <div id="CSR-GPO"></div>GPO: 0x04
+
+Output value of the GPIO pins.
+
+| Name     | Bits    | type     | initial_value | Comment |
+| :------- | :------ | :------- | :------------ | :------ |
+| gpo      | [9:0]   | rw       | 0x000         |         |
+| reserved | [31:10] | reserved |               |         |
+
+
+### <div id="CSR-GPOE"></div>GPOE: 0x08
+
+GPIO output enable.
+
+| Name     | Bits    | type     | initial_value | Comment      |
+| :------- | :------ | :------- | :------------ | :----------- |
+| gpoe     | [9:0]   | rw       | 0x000         | Enable: high |
+| reserved | [31:10] | reserved |               |              |
+
+
+### <div id="CSR-GPCS"></div>GPCS: 0x0C
+
+GPIO input type.
+
+| Name     | Bits    | type     | initial_value | Comment                                 |
+| :------- | :------ | :------- | :------------ | :-------------------------------------- |
+| gpcs     | [9:0]   | rw       | 0x000         | CMOS buffer: low; Schmitt Trigger: high |
+| reserved | [31:10] | reserved |               |                                         |
+
+
+### <div id="CSR-GPSL"></div>GPSL: 0x10
+
+GPIO slew rate.
+
+| Name     | Bits    | type     | initial_value | Comment               |
+| :------- | :------ | :------- | :------------ | :-------------------- |
+| gpsl     | [9:0]   | rw       | 0x000         | fast: low; slow: high |
+| reserved | [31:10] | reserved |               |                       |
+
+
+### <div id="CSR-GPPU"></div>GPPU: 0x14
+
+GPIO pull up.
+
+| Name     | Bits    | type     | initial_value | Comment      |
+| :------- | :------ | :------- | :------------ | :----------- |
+| gppu     | [9:0]   | rw       | 0x000         | enable: high |
+| reserved | [31:10] | reserved |               |              |
+
+
+### <div id="CSR-GPPD"></div>GPPD: 0x18
+
+GPIO pull down.
+
+| Name     | Bits    | type     | initial_value | Comment      |
+| :------- | :------ | :------- | :------------ | :----------- |
+| gppd     | [9:0]   | rw       | 0x000         | enable: high |
+| reserved | [31:10] | reserved |               |              |
+
+
+### <div id="CSR-Irqs"></div>Irqs: 0x1C
+
+Interrupt status flags and the pending interrupt of `i_frv_1csr`.
+
+| Name      | Bits   | type     | initial_value | Comment                                          |
+| :-------- | :----- | :------- | :------------ | :----------------------------------------------- |
+| uart_irq  | [0]    | ro       |               | EF_UART IRQ (level)                              |
+| spi_irq   | [1]    | ro       |               | EF_SPI IRQ (level)                               |
+| timer_irq | [2]    | w1c      | 0x0           | Pending interrupt, drives `tirq_i` of i_frv_1csr |
+| ext_irq   | [3]    | ro       |               | External `int` pin (synchronized level)          |
+| reserved  | [31:4] | reserved |               |               
+
+`timer_irq` is set by rising edge of either `uart_irq`, `spi_irq`, or `ext_irq`. The firmware rests by writing `1`. 
+
+
+## Run Implementation
+```shell
+git submodule update --init --recursive
+make clone-pdk
+nix-shell
+make librelane-macro-fast
+make copy-macro
 make librelane
+make copy-final
 ```
 
-You can find all output artifacts in the `librelane/runs/<timestamp>/` directory.
-
-## View the Design
-
-After completion, you can view the design using the OpenROAD GUI:
-
-```
-make librelane-openroad
-```
-
-Or using KLayout:
-
-```
-make librelane-klayout
-```
-
-## Verification and Simulation
-
-For the verification of the chip we use [cocotb](https://www.cocotb.org/). Cocotb is a Python-based testbench environment. The simulator that is used by the project template is [Icarus Verilog](https://github.com/steveicarus/iverilog).
-
-The testbench is located in `cocotb/chip_top_tb.py`. To run the RTL simulation, run the following command:
-
-```
+## RTL Simulation
+```shell
+git submodule update --init --recursive
+make macro-nl
+make firmware
 make sim
 ```
+Note: Simulation times can get quite long. Select the test(s) to run in the Makefile target.
 
-To run the GL (gate-level) simulation, run the following command:
 
-```
+## Gate-Level Simulation
+```shell
+git submodule update --init --recursive
+make clone-pdk
+nix-shell
+make librelane-macro-fast
+make copy-macro
+make librelane
+make copy-final
+make firmware
 make sim-gl
 ```
+Note: Simulation times can get quite long. Select the test(s) to run in the Makefile target.
 
-> [!NOTE]
-> You need to have the latest implementation of your design in the `final/` folder. After a run has completed without errors, the final views will be copied to `final/`.
-
-In both cases, a waveform file will be generated under `cocotb/sim_build/chip_top.fst`.
-You can view it using a waveform viewer, for example, [GTKWave](https://gtkwave.github.io/gtkwave/).
-
-```
-make sim-view
-```
-
-You can now update the testbench according to your design.
-
-## Implementing Your Own Design
-
-The source files for this template can be found in the `src/` directory. `chip_top.sv` defines the top-level ports and instantiates `chip_core`, the chip ID (QR code), the marker, and the wafer.space logo. To comply with the default bonding setup, do not change the number of pads in order to keep the original bondpad positions. To ensure compatibility with the default breakout PCB, do not change any of the power or ground pads. However, you can change the type of the signal pads, e.g. to bidirectional, input-only, or analog pads. The template provides the `NUM_INPUT_PADS`, `NUM_BIDIR_PADS`, and `NUM_ANALOG_PADS` parameters for this purpose.
-
-The actual pad positions are defined in the LibreLane configuration file under `librelane/slots/<slot>.yaml`. The variables `PAD_SOUTH`/`PAD_EAST`/`PAD_NORTH`/`PAD_WEST` determine the respective pad placement. The LibreLane configuration also allows you to customize the flow (enable or disable steps), specify the source files, set various variables for the steps, and instantiate macros. For more information about the configuration, please refer to the LibreLane documentation: https://librelane.readthedocs.io/en/latest/
-
-To implement your own design, simply edit `chip_core.sv`. The `chip_core` module receives the clock and reset, as well as the signals from the pads defined in `chip_top`. As an example, a 42-bit wide counter is implemented.
-
-> [!NOTE]
-> For more comprehensive SystemVerilog support, enable the `USE_SLANG` variable in the LibreLane configuration.
-
-## Choosing a Different Slot Size
-
-The template supports the following slot sizes: `1x1`, `0p5x1`, `1x0p5`, `0p5x0p5`.
-By default, the design is implemented using the `1x1` slot definition.
-
-To select a different slot size, simply set the `SLOT` environment variable.
-This can be done when invoking a make target:
-
-```
-SLOT=0p5x0p5 make librelane
-```
-
-Alternatively, you can export the slot size:
-
-```
-export SLOT=0p5x0p5
-```
-
-You can change the slot that is selected by default in the Makefile by editing the value of `DEFAULT_SLOT`.
-
-## Selecting Different IP Libraries
-
-The project template has support for selecting libraries with the `SCL`, `PAD`, and `SRAM` environment variables. For possible values, see the sections below.
-
-For example, to build the 0p5x0p5 chip with 3v3 libraries:
-
-```
-SLOT=0p5x0p5 SCL=gf180mcu_as_sc_mcu7t3v3 PAD=gf180mcu_ocd_io SRAM=gf180mcu_ocd_ip_sram make librelane
-```
-
-The default values can be changed in the Makefile.
-
-> [!NOTE]
-> Not all of the community-created IPs have been tested yet, so support for them is experimental!
-> wafer.space is not responsible for any IP that you use on your chip.
-
-### SCL - Standard Cell Libraries
-
-| IP                       | Provider  | Voltage    | Status           | Notes                    |
-|--------------------------|-----------|------------|------------------|--------------------------|
-| gf180mcu_fd_sc_mcu7t5v0  | foundry   | 5V or 3.3V | silicon-verified | slow option, dense layout |
-| gf180mcu_fd_sc_mcu9t5v0  | foundry   | 5V or 3.3V | silicon-verified | faster than 7t variant, uses more area |
-| gf180mcu_as_sc_mcu7t3v3  | community | 3.3V       | simulation-only  | fastest available option |
-| gf180mcu_ocd_sc_rt12t3v3 | community | 3.3V       | simulation-only  | radiation-tolerant       |
-
-### PAD - I/O Pad Libraries
-
-| IP                       | Provider  | Voltage    | Status           | Notes                    |
-|--------------------------|-----------|------------|------------------|--------------------------|
-| gf180mcu_fd_io           | foundry   | 5V or 3.3V | silicon-verified | connects IO and core power domains together |
-| gf180mcu_ocd_io          | community | 5V or 3.3V | silicon-verified | keeps IO and core power domains separate, e.g. IO at 5V and core at 3.3V (DVDD >= VDD) |
-
-### SRAM - SRAM Libraries
-
-| IP                       | Provider  | Voltage    | Status           | Notes                    |
-|--------------------------|-----------|------------|------------------|--------------------------|
-| gf180mcu_fd_ip_sram      | foundry   | 5V or 3.3V | silicon-verified | 128, 256 and 512 bytes   |
-| gf180mcu_ocd_ip_sram     | community | 3.3V       | partially silicon-verified | smaller area, 64, 128, 256, 512 and 1024 bytes |
-
-## Building a Standalone Padring for Analog Design
-
-To build just the padring without any standard cell rows, digital routing or filler cells, run the following command:
-
-```
-make librelane-padring
-```
-
-It is also possible to build the padring for other slot sizes:
-
-```
-SLOT=0p5x0p5 make librelane-padring
-```
-
-## Precheck
-
-To check whether your design is suitable for manufacturing, run the [gf180mcu-precheck](https://github.com/wafer-space/gf180mcu-precheck) with your layout.
