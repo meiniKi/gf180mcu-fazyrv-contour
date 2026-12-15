@@ -36,4 +36,14 @@ register_blocks:
           - { name: spi_irq, bit_assignment: { width: 1 }, type: ro}
           - { name: timer_irq, bit_assignment: { width: 1 }, type: w1c, initial_value: 0}
           - { name: ext_irq, bit_assignment: { width: 1 }, type: ro}
-          - { name: reserved, bit_assignment: { width: 28 }, type: reserved }
+          - { name: time_irq, bit_assignment: { width: 1 }, type: w1c, initial_value: 0}
+          - { name: reserved, bit_assignment: { width: 27 }, type: reserved }
+      - name: TIME_LO
+        bit_fields:
+          - { name: time_lo, bit_assignment: { width: 32 }, type: ro}
+      - name: TIME_HI
+        bit_fields:
+          - { name: time_hi, bit_assignment: { width: 32 }, type: ro}
+      - name: TIME_DIV
+        bit_fields:
+          - { name: time_div, bit_assignment: { width: 32 }, type: rw, initial_value: 0}

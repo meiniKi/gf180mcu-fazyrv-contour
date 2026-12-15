@@ -271,6 +271,7 @@ module spiflash (
 			buffer = 0;
 			bitcount = 0;
 			bytecount = 0;
+			dummycount = 0;   // CS high also ends a dummy phase (e.g. reset during a read)
 			mode = mode_spi;
 			io0_oe = 0;
 			io1_oe = 0;

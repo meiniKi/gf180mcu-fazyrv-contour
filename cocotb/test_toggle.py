@@ -23,11 +23,17 @@ async def test_toggle(dut, core):
     await start_up(dut, core)
     logger.info("Running the test...")
 
-    # GPIOs are inputs after reset
-    gpio_val = str(dut.gpio.value)
-    assert all(bit in "zZ" for bit in gpio_val), f"GPIOs driven after reset: {gpio_val}"
+    val, unk = value_of(dut.gpio)
+    assert unk == 0 and val == 0, f"GPIOs not pulled low after reset: {dut.gpio.value}"
+    # ... and the chip does not drive them: a strong external 1 wins without X
+    dut.gpio_drv.value = 0x3FF
+    dut.gpio_drv_en.value = 0x3FF
+    await ClockCycles(dut.clk, 2)
+    val, unk = value_of(dut.gpio)
+    dut.gpio_drv_en.value = 0
+    assert unk == 0 and val == 0x3FF, f"GPIOs driven by the chip after reset: {dut.gpio.value}"
 
-    counts = await count_toggles(dut, scale(15000, core))
+    counts = await count_toggles(dut, scale(30000, core))
 
     logger.info("[RESULT] gpio[0] toggled {}, gpio[9] toggled {} times.".format(counts[0], counts[9]))
     assert counts[0] > 10

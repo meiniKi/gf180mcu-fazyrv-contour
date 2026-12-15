@@ -535,6 +535,43 @@ end
 
 assign irq_rise = |(irq_src & ~irq_src_d_r);
 
+// 64-bit counter, increments every clk_p cycle. It has no reset and starts
+// at an arbitrary value. Firmware reads TIME_HI, TIME_LO, TIME_HI
+// and retries if the two HI reads differ.
+
+logic [63:0] time_r;
+
+`ifndef SYNTHESIS
+initial time_r = '0;   // simulation only: no reset in hardware
+`endif
+
+always_ff @(posedge clk_p) begin
+  time_r <= time_r + 64'd1;
+end
+
+// Divider: a tick every TIME_DIV cycles while TIME_DIV != 0. The tick
+// sets Irqs.time_irq and the pending interrupt Irqs.timer_irq.
+
+logic [31:0] time_div;
+logic [31:0] time_cnt_r;
+logic        time_run_r;
+logic        time_tick;
+
+always_ff @(posedge clk_p) begin
+  if (~rst_p_n) begin
+    time_run_r <= 1'b0;
+    time_cnt_r <= '0;
+  end else begin
+    time_run_r <= (time_div != '0);
+    if (~time_run_r || (time_cnt_r == 32'd1))
+      time_cnt_r <= time_div;
+    else
+      time_cnt_r <= time_cnt_r - 32'd1;
+  end
+end
+
+assign time_tick = time_run_r & (time_div != '0) & (time_cnt_r == 32'd1);
+
 
 //
 // mmmmm                  "           #                           ""#
@@ -558,31 +595,36 @@ assign irq_rise = |(irq_src & ~irq_src_d_r);
 CSR #(
   .USE_STALL ( 0 )
 ) i_CSR (
-  .i_clk                          ( clk_p               ),
-  .i_rst_n                        ( rst_p_n             ),
-  .i_wb_cyc                       ( wb_p_csr_cyc        ),
-  .i_wb_stb                       ( wb_p_csr_stb        ),
-  .o_wb_stall                     ( /* nc */            ),
-  .i_wb_adr                       ( wb_p_csr_adr[5:0]   ),
-  .i_wb_we                        ( wb_p_csr_we         ),
-  .i_wb_dat                       ( wb_p_csr_wdat       ),
-  .i_wb_sel                       ( wb_p_csr_sel        ),
-  .o_wb_ack                       ( wb_p_csr_ack        ),
-  .o_wb_err                       ( /* nc */            ),
-  .o_wb_rty                       ( /* nc */            ),
-  .o_wb_dat                       ( wb_p_csr_rdat       ),
-  .i_GPI_gpi                      ( gpi_sync_r          ),
-  .o_GPO_gpo                      ( gpo_o               ),
-  .o_GPOE_gpoe                    ( gpeo_o              ),
-  .o_GPCS_gpcs                    ( gpcs_o              ),
-  .o_GPSL_gpsl                    ( gpsl_o              ),
-  .o_GPPU_gppu                    ( gppu_o              ),
-  .o_GPPD_gppd                    ( gppd_o              ),
-  .i_Irqs_uart_irq                ( uart_irq            ),
-  .i_Irqs_spi_irq                 ( spi_irq             ),
-  .i_Irqs_timer_irq_set           ( irq_rise            ),
-  .o_Irqs_timer_irq               ( timer_irq           ),
-  .i_Irqs_ext_irq                 ( ext_irq_s           )
+  .i_clk                          ( clk_p                 ),
+  .i_rst_n                        ( rst_p_n               ),
+  .i_wb_cyc                       ( wb_p_csr_cyc          ),
+  .i_wb_stb                       ( wb_p_csr_stb          ),
+  .o_wb_stall                     ( /* nc */              ),
+  .i_wb_adr                       ( wb_p_csr_adr[5:0]     ),
+  .i_wb_we                        ( wb_p_csr_we           ),
+  .i_wb_dat                       ( wb_p_csr_wdat         ),
+  .i_wb_sel                       ( wb_p_csr_sel          ),
+  .o_wb_ack                       ( wb_p_csr_ack          ),
+  .o_wb_err                       ( /* nc */              ),
+  .o_wb_rty                       ( /* nc */              ),
+  .o_wb_dat                       ( wb_p_csr_rdat         ),
+  .i_GPI_gpi                      ( gpi_sync_r            ),
+  .o_GPO_gpo                      ( gpo_o                 ),
+  .o_GPOE_gpoe                    ( gpeo_o                ),
+  .o_GPCS_gpcs                    ( gpcs_o                ),
+  .o_GPSL_gpsl                    ( gpsl_o                ),
+  .o_GPPU_gppu                    ( gppu_o                ),
+  .o_GPPD_gppd                    ( gppd_o                ),
+  .i_Irqs_uart_irq                ( uart_irq              ),
+  .i_Irqs_spi_irq                 ( spi_irq               ),
+  .i_Irqs_timer_irq_set           ( irq_rise | time_tick  ),
+  .o_Irqs_timer_irq               ( timer_irq             ),
+  .i_Irqs_ext_irq                 ( ext_irq_s             ),
+  .i_Irqs_time_irq_set            ( time_tick             ),
+  .o_Irqs_time_irq                ( /* nc */              ),
+  .i_TIME_LO_time_lo              ( time_r[31:0]          ),
+  .i_TIME_HI_time_hi              ( time_r[63:32]         ),
+  .o_TIME_DIV_time_div            ( time_div              )
 );
 
 /* verilator lint_on PINCONNECTEMPTY */

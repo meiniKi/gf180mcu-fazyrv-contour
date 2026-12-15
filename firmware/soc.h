@@ -22,6 +22,22 @@
 #define IRQS_SPI    (1UL << 1)
 #define IRQS_TIMER  (1UL << 2)   // pending flag of i_frv_1csr, write 1 to clear
 #define IRQS_EXT    (1UL << 3)
+#define IRQS_TIME   (1UL << 4)   // set every TIME_DIV cycles, write 1 to clear
+
+#define TIME_LO     (*(ADR_CSR+8UL))
+#define TIME_HI     (*(ADR_CSR+9UL))
+#define TIME_DIV    (*(ADR_CSR+10UL)) // tick period in cycles, 0: no tick
+
+// 64-bit time: read HI, LO, HI and retry if HI changed in between
+static inline uint64_t time(void)
+{
+  uint32_t hi, lo;
+  do {
+    hi = TIME_HI;
+    lo = TIME_LO;
+  } while (hi != TIME_HI);
+  return ((uint64_t)hi << 32) | lo;
+}
 
 // EF_PSRAM_CTRL configuration registers (0x1080_0000 + offset)
 #define PSRAM_CFG(off)        (*(volatile uint32_t*)(0x10800000UL + (off)))

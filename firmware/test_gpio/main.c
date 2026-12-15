@@ -7,6 +7,7 @@
 void main(void)
 {
   GPPU = 0x300;
+  GPPD = 0x0FF;   // GPPD resets to 0x3FF; PU and PD both set means no pull
   GPCS = 0x300;   // Schmitt trigger on the inputs
   GPEN = 0x0FF;
 

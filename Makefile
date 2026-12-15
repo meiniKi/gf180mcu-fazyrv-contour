@@ -153,14 +153,26 @@ librelane-padring: clone-pdk defines ## Only create the padring
 	python3 scripts/padring.py ${LIBRELANE_CONFIGS} ${LIBRELANE_OPTS}
 .PHONY: librelane-padring
 
-sim: clone-pdk defines ## Run RTL simulation with cocotb
-	cd cocotb; PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} PAD=${PAD} SCL=${SCL} SRAM=${SRAM} python3 chip_top_tb.py
+
+TOOLCHAIN_PREFIX ?= riscv64-unknown-elf-
+
+firmware: ## Build the firmware of all tests
+	$(MAKE) -C firmware firmware TOOLCHAIN_PREFIX=$(TOOLCHAIN_PREFIX)
+.PHONY: firmware
+
+# cocotb tests; select with e.g. `make sim TESTS="test_toggle test_irq"`
+TESTS ?= test_toggle test_clkgate test_xip test_sram_simple test_sram \
+         test_uart test_spi test_gpio test_irq test_ccx test_time test_exec
+SIM_ENV = PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} PAD=${PAD} SCL=${SCL} SRAM=${SRAM}
+
+sim: clone-pdk defines ## Run RTL simulation with cocotb (after macro-nl and firmware)
+	cd cocotb; for t in $(TESTS); do $(SIM_ENV) python3 $$t.py || exit 1; done
 .PHONY: sim
 
-sim-gl: clone-pdk defines ## Run gate-level simulation with cocotb (after copy-final)
-	cd cocotb; GL=1 PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} PAD=${PAD} SCL=${SCL} SRAM=${SRAM} python3 chip_top_tb.py
+sim-gl: clone-pdk defines ## Run gate-level simulation with cocotb (after copy-macro, copy-final and firmware)
+	cd cocotb; for t in $(TESTS); do GL=1 $(SIM_ENV) python3 $$t.py || exit 1; done
 .PHONY: sim-gl
 
-sim-view: ## View simulation waveforms in GTKWave
-	gtkwave cocotb/sim_build/chip_top.fst
+sim-view: ## View simulation waveforms in GTKWave (run with WAVES=1)
+	gtkwave cocotb/sim_build_$(firstword $(TESTS))/chip_top_tb.fst
 .PHONY: sim-view

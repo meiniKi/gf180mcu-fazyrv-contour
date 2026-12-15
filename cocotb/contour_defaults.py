@@ -23,8 +23,8 @@ gl = _flag("GL")
 waves = _flag("WAVES")
 pdk_root = Path(os.getenv("PDK_ROOT", Path(__file__).resolve().parent / "../gf180mcu"))
 pdk = os.getenv("PDK", "gf180mcuD")
-scl = os.getenv("SCL", "gf180mcu_fd_sc_mcu7t3v3")
-pad = os.getenv("PAD", "gf180mcu_fd_io")
+scl = os.getenv("SCL", "gf180mcu_as_sc_mcu7t3v3")
+pad = os.getenv("PAD", "gf180mcu_ocd_io")
 sram = os.getenv("SRAM", "gf180mcu_ocd_ip_sram")
 slot = os.getenv("SLOT", "1x0p5")
 
@@ -147,7 +147,7 @@ def sim_setup(test_module, firmware):
         f"SCL_{scl}": True,
         f"PAD_{pad}": True,
         f"SRAM_{sram}": True,
-        "CLKG_GF180": True,
+        "SCL_gf180mcu_as_sc_mcu7t3v3": True,
     }
     includes = [
         root / "src",

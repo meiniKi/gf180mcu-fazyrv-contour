@@ -85,21 +85,24 @@ Addresses of peripherals connected to the Wishbone bus. All peripherals are reac
 | 0x2000_0000  | RAM       | On-Chip RAM (4 KiB)            |
 | 0x3000_0000  | UART      | UART Peripheral                |
 | 0x4000_0000  | SPI       | SPI Peripheral                 |
-| 0x5000_0000  | CSRs      | GPIOs, IRQs                    |
+| 0x5000_0000  | CSRs      | GPIOs, IRQs, TIME           |
 
 
 ## CSR Map
 
-| Name                | Offset | Usage                   |
-| :------------------ | :----- | :---------------------- |
-| [GPI](#CSR-GPI)     | 0x00   | GPIO input value        |
-| [GPO](#CSR-GPO)     | 0x04   | GPIO output value       |
-| [GPOE](#CSR-GPOE)   | 0x08   | GPIO output enable      |
-| [GPCS](#CSR-GPCS)   | 0x0c   | GPIO input type         |
-| [GPSL](#CSR-GPSL)   | 0x10   | GPIO slew rate          |
-| [GPPU](#CSR-GPPU)   | 0x14   | GPIO pull up            |
-| [GPPD](#CSR-GPPD)   | 0x18   | GPIO pull down          |
-| [Irqs](#CSR-Irqs)   | 0x1c   | IRQ flags               |
+| Name                      | Offset | Usage                          |
+| :------------------------ | :----- | :----------------------------- |
+| [GPI](#CSR-GPI)           | 0x00   | GPIO input value               |
+| [GPO](#CSR-GPO)           | 0x04   | GPIO output value              |
+| [GPOE](#CSR-GPOE)         | 0x08   | GPIO output enable             |
+| [GPCS](#CSR-GPCS)         | 0x0c   | GPIO input type                |
+| [GPSL](#CSR-GPSL)         | 0x10   | GPIO slew rate                 |
+| [GPPU](#CSR-GPPU)         | 0x14   | GPIO pull up                   |
+| [GPPD](#CSR-GPPD)         | 0x18   | GPIO pull down                 |
+| [Irqs](#CSR-Irqs)         | 0x1c   | IRQ flags                      |
+| [TIME_LO](#CSR-TIME_LO)   | 0x20   | TIME counter [31:0]            |
+| [TIME_HI](#CSR-TIME_HI)   | 0x24   | TIME counter [63:32]           |
+| [TIME_DIV](#CSR-TIME_DIV) | 0x28   | TIME tick divider              |
 
 
 ### <div id="CSR-GPI"></div>GPI: 0x00
@@ -168,7 +171,7 @@ GPIO pull down.
 
 | Name     | Bits    | type     | initial_value | Comment      |
 | :------- | :------ | :------- | :------------ | :----------- |
-| gppd     | [9:0]   | rw       | 0x000         | enable: high |
+| gppd     | [9:0]   | rw       | 0x3FF         | enable: high |
 | reserved | [31:10] | reserved |               |              |
 
 
@@ -182,9 +185,27 @@ Interrupt status flags and the pending interrupt of `i_frv_1csr`.
 | spi_irq   | [1]    | ro       |               | EF_SPI IRQ (level)                               |
 | timer_irq | [2]    | w1c      | 0x0           | Pending interrupt, drives `tirq_i` of i_frv_1csr |
 | ext_irq   | [3]    | ro       |               | External `int` pin (synchronized level)          |
-| reserved  | [31:4] | reserved |               |               
+| TIME_irq | [4]  | w1c      | 0x0           | TIME tick, set every `TIME_DIV` cycles     |
+| reserved  | [31:5] | reserved |               |                                                  |
 
-`timer_irq` is set by rising edge of either `uart_irq`, `spi_irq`, or `ext_irq`. The firmware rests by writing `1`. 
+`timer_irq` is set by rising edge of either `uart_irq`, `spi_irq`, or `ext_irq`, and by every TIME tick. The firmware resets it by writing `1`.
+
+### <div id="CSR-TIME_LO"></div>TIME_LO: 0x20
+
+### <div id="CSR-TIME_HI"></div>TIME_HI: 0x24
+
+
+| Name       | Bits   | type | initial_value | Comment                   |
+| :--------- | :----- | :--- | :------------ | :------------------------ |
+| TIME_lo    | [31:0] | ro   |               | counter [31:0] (TIME_LO)  |
+| TIME_hi    | [31:0] | ro   |               | counter [63:32] (TIME_HI) |
+
+### <div id="CSR-TIME_DIV"></div>TIME_DIV: 0x28
+
+| Name        | Bits   | type | initial_value | Comment                                   |
+| :---------- | :----- | :--- | :------------ | :---------------------------------------- |
+| TIME_div    | [31:0] | rw   | 0x0           | tick period in clock cycles, 0: no tick   |
+
 
 
 ## Run Implementation
@@ -192,20 +213,24 @@ Interrupt status flags and the pending interrupt of `i_frv_1csr`.
 git submodule update --init --recursive
 make clone-pdk
 nix-shell
-make librelane-macro-fast
+make librelane-macro
 make copy-macro
 make librelane
-make copy-final
 ```
+`make librelane` saves the final views to `final/`.
 
 ## RTL Simulation
 ```shell
 git submodule update --init --recursive
+make clone-pdk
 make macro-nl
 make firmware
-make sim
+make sim                          # all tests
+make sim TESTS="test_toggle test_TIME"
+make sim TESTS=test_toggle WAVES=1 && make sim-view TESTS=test_toggle
 ```
-Note: Simulation times can get quite long. Select the test(s) to run in the Makefile target.
+
+Note: Simulation times can get quite long.
 
 
 ## Gate-Level Simulation
@@ -213,12 +238,11 @@ Note: Simulation times can get quite long. Select the test(s) to run in the Make
 git submodule update --init --recursive
 make clone-pdk
 nix-shell
-make librelane-macro-fast
+make librelane-macro
 make copy-macro
 make librelane
-make copy-final
 make firmware
 make sim-gl
+make sim-gl TESTS=test_toggle
 ```
-Note: Simulation times can get quite long. Select the test(s) to run in the Makefile target.
-
+Note: Simulation times can get quite long. Select tests with `TESTS`.
