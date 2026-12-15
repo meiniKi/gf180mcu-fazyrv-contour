@@ -28,3 +28,6 @@
 [submodule "ip/MS_QSPI_XIP_CACHE"]
 	path = ip/MS_QSPI_XIP_CACHE
 	url = https://github.com/meiniki/MS_QSPI_XIP_CACHE.git
+[submodule "ip/FazyRVE"]
+	path = ip/FazyRVE
+	url = https://github.com/meiniKi/FazyRV.git

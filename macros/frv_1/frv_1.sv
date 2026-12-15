@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Meinhard Kissich
+// Copyright (c) 2026 Meinhard Kissich
 // SPDX-License-Identifier: MIT
 // -----------------------------------------------------------------------------
 // File  :  frv_1.sv
