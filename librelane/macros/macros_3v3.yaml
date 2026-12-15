@@ -94,7 +94,7 @@ MACROS:
         - dir::../macros/frv_1/final/lib/max_ss_125C_3v00/frv_1__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_1:
-        location: []
+        location: [2640, 1600]
         orientation: N
 
   frv_1csr:
@@ -113,7 +113,7 @@ MACROS:
         - dir::../macros/frv_1csr/final/lib/max_ss_125C_3v00/frv_1csr__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_1csr:
-        location: []
+        location: [1600, 542]
         orientation: N
 
   frv_4ccx:
@@ -132,7 +132,7 @@ MACROS:
         - dir::../macros/frv_4ccx/final/lib/max_ss_125C_3v00/frv_4ccx__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_4ccx:
-        location: []
+        location: [1600, 1600]
         orientation: N
 
   frv_8:
@@ -151,7 +151,7 @@ MACROS:
         - dir::../macros/frv_8/final/lib/max_ss_125C_3v00/frv_8__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_8:
-        location: []
+        location: [2650, 542]
         orientation: N
 
   # 3.3V SRAM
