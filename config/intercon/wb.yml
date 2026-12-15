@@ -3,29 +3,29 @@ parameters:
   endian: little
   hosts:
     frv1:
-      devices: [xip, ram, psram, ram, uart, spi, csrs]
+      devices: [xip, ram, psram, uart, spi, csrs]
     frv4ccx:
-      devices: [xip, ram, psram, ram, uart, spi, csrs]
+      devices: [xip, ram, psram, uart, spi, csrs]
     frv8:
-      devices: [xip, ram, psram, ram, uart, spi, csrs]
+      devices: [xip, ram, psram, uart, spi, csrs]
     frv1csr:
-      devices: [xip, ram, psram, ram, uart, spi, csrs]
+      devices: [xip, ram, psram, uart, spi, csrs]
   devices:
     xip:
       offset : 0x00000000
-      size   : 0x1F000000
+      size   : 0x10000000
     psram:
       offset : 0x10000000
-      size   : 0x1F000000
+      size   : 0x10000000
     ram:
       offset : 0x20000000
-      size   : 0x1F000000
+      size   : 0x10000000
     uart:
       offset : 0x30000000
-      size   : 0x1F000000
+      size   : 0x10000000
     spi:
       offset : 0x40000000
-      size   : 0x1F000000
+      size   : 0x10000000
     csrs:
       offset : 0x50000000
-      size   : 0x1F000000
+      size   : 0x10000000
