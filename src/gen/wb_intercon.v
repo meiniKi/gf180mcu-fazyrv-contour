@@ -543,7 +543,7 @@ wb_mux
     .wbs_rty_i ({wb_frv1csr_xip_rty, wb_frv1csr_ram_rty, wb_frv1csr_psram_rty, wb_frv1csr_uart_rty, wb_frv1csr_spi_rty, wb_frv1csr_csrs_rty}));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_xip
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
@@ -573,7 +573,7 @@ wb_arbiter
     .wbs_rty_i (wb_xip_rty_i));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_psram
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
@@ -603,7 +603,7 @@ wb_arbiter
     .wbs_rty_i (wb_psram_rty_i));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_ram
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
@@ -633,7 +633,7 @@ wb_arbiter
     .wbs_rty_i (wb_ram_rty_i));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_uart
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
@@ -663,7 +663,7 @@ wb_arbiter
     .wbs_rty_i (wb_uart_rty_i));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_spi
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
@@ -693,7 +693,7 @@ wb_arbiter
     .wbs_rty_i (wb_spi_rty_i));
 
 wb_arbiter
-  #(.num_hosts (4))
+  #(.num_masters (4))
  wb_arbiter_csrs
    (.wb_clk_i  (wb_clk_i),
     .wb_rst_i  (wb_rst_i),
