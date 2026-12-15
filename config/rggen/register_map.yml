@@ -28,7 +28,7 @@ register_blocks:
           - { name: reserved, bit_assignment: { width: 22 }, type: reserved }
       - name: GPPD
         bit_fields:
-          - { name: gppd, bit_assignment: { width: 10 }, type: rw, initial_value: 0}
+          - { name: gppd, bit_assignment: { width: 10 }, type: rw, initial_value: 0x3FF}
           - { name: reserved, bit_assignment: { width: 22 }, type: reserved }
       - name: Irqs
         bit_fields:
