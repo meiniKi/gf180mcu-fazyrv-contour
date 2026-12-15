@@ -665,8 +665,8 @@ wb_ahbl_bridge i_xip_bridge (
 /* verilator lint_on PINCONNECTEMPTY */
 
 MS_QSPI_XIP_CACHE_ahbl #(
-  .NUM_LINES ( 32 ),
-  .LINE_SIZE ( 32 )
+  .NUM_LINES ( 8  ),
+  .LINE_SIZE ( 16 )
 ) i_MS_QSPI_XIP_CACHE_ahbl (
     // AHB-Lite Interface
     .HCLK       ( clk_p           ),
