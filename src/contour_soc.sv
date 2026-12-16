@@ -703,7 +703,7 @@ wb_to_ahb3lite i_wb_to_ahb3lite (
 /* verilator lint_on PINCONNECTEMPTY */
 
 MS_QSPI_XIP_CACHE_ahbl #(
-  .NUM_LINES ( 16 ),
+  .NUM_LINES (  8 ),
   .LINE_SIZE ( 16 )
 ) i_MS_QSPI_XIP_CACHE_ahbl (
   // AHB-Lite Interface
