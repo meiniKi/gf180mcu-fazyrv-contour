@@ -166,15 +166,15 @@ logic [31:0] wb_c_frv_1_adr;
 logic [31:0] wb_c_frv_1_rdat;
 logic [31:0] wb_c_frv_1_wdat;
 
-assign wb_c_frv_1_cyc  = en_frv1_sync_r & (wb_c_frv_1_imem_cyc | wb_c_frv_1_dmem_cyc);
-assign wb_c_frv_1_stb  = en_frv1_sync_r & (wb_c_frv_1_imem_stb | wb_c_frv_1_dmem_stb);
+assign wb_c_frv_1_cyc  = en_frv1_sync_r & rst_c_frv_1_n & (wb_c_frv_1_imem_cyc | wb_c_frv_1_dmem_cyc);
+assign wb_c_frv_1_stb  = en_frv1_sync_r & rst_c_frv_1_n & (wb_c_frv_1_imem_stb | wb_c_frv_1_dmem_stb);
 assign wb_c_frv_1_be   = wb_c_frv_1_imem_stb ? 4'b1111 : wb_c_frv_1_dmem_be;
 assign wb_c_frv_1_adr  = wb_c_frv_1_imem_stb ? wb_c_frv_1_imem_adr : wb_c_frv_1_dmem_adr;
 assign wb_c_frv_1_we   = wb_c_frv_1_dmem_stb & wb_c_frv_1_dmem_we;
 assign wb_c_frv_1_wdat = wb_c_frv_1_dmem_wdat;
 
-assign wb_c_frv_1_imem_ack  = wb_c_frv_1_ack & wb_c_frv_1_imem_stb;
-assign wb_c_frv_1_dmem_ack  = wb_c_frv_1_ack & wb_c_frv_1_dmem_stb;
+assign wb_c_frv_1_imem_ack  = wb_c_frv_1_ack & rst_c_frv_1_n & wb_c_frv_1_imem_stb;
+assign wb_c_frv_1_dmem_ack  = wb_c_frv_1_ack & rst_c_frv_1_n & wb_c_frv_1_dmem_stb;
 assign wb_c_frv_1_imem_rdat = wb_c_frv_1_rdat;
 assign wb_c_frv_1_dmem_rdat = wb_c_frv_1_rdat;
 
@@ -204,15 +204,15 @@ logic [31:0] wb_c_frv_4ccx_adr;
 logic [31:0] wb_c_frv_4ccx_rdat;
 logic [31:0] wb_c_frv_4ccx_wdat;
 
-assign wb_c_frv_4ccx_cyc  = en_frv4ccx_sync_r & (wb_c_frv_4ccx_imem_cyc | wb_c_frv_4ccx_dmem_cyc);
-assign wb_c_frv_4ccx_stb  = en_frv4ccx_sync_r & (wb_c_frv_4ccx_imem_stb | wb_c_frv_4ccx_dmem_stb);
+assign wb_c_frv_4ccx_cyc  = en_frv4ccx_sync_r & rst_c_frv_4ccx_n & (wb_c_frv_4ccx_imem_cyc | wb_c_frv_4ccx_dmem_cyc);
+assign wb_c_frv_4ccx_stb  = en_frv4ccx_sync_r & rst_c_frv_4ccx_n & (wb_c_frv_4ccx_imem_stb | wb_c_frv_4ccx_dmem_stb);
 assign wb_c_frv_4ccx_be   = wb_c_frv_4ccx_imem_stb ? 4'b1111 : wb_c_frv_4ccx_dmem_be;
 assign wb_c_frv_4ccx_adr  = wb_c_frv_4ccx_imem_stb ? wb_c_frv_4ccx_imem_adr : wb_c_frv_4ccx_dmem_adr;
 assign wb_c_frv_4ccx_we   = wb_c_frv_4ccx_dmem_stb & wb_c_frv_4ccx_dmem_we;
 assign wb_c_frv_4ccx_wdat = wb_c_frv_4ccx_dmem_wdat;
 
-assign wb_c_frv_4ccx_imem_ack  = wb_c_frv_4ccx_ack & wb_c_frv_4ccx_imem_stb;
-assign wb_c_frv_4ccx_dmem_ack  = wb_c_frv_4ccx_ack & wb_c_frv_4ccx_dmem_stb;
+assign wb_c_frv_4ccx_imem_ack  = wb_c_frv_4ccx_ack & rst_c_frv_4ccx_n & wb_c_frv_4ccx_imem_stb;
+assign wb_c_frv_4ccx_dmem_ack  = wb_c_frv_4ccx_ack & rst_c_frv_4ccx_n & wb_c_frv_4ccx_dmem_stb;
 assign wb_c_frv_4ccx_imem_rdat = wb_c_frv_4ccx_rdat;
 assign wb_c_frv_4ccx_dmem_rdat = wb_c_frv_4ccx_rdat;
 
@@ -242,15 +242,15 @@ logic [31:0] wb_c_frv_8_adr;
 logic [31:0] wb_c_frv_8_rdat;
 logic [31:0] wb_c_frv_8_wdat;
 
-assign wb_c_frv_8_cyc  = en_frv8_sync_r & (wb_c_frv_8_imem_cyc | wb_c_frv_8_dmem_cyc);
-assign wb_c_frv_8_stb  = en_frv8_sync_r & (wb_c_frv_8_imem_stb | wb_c_frv_8_dmem_stb);
+assign wb_c_frv_8_cyc  = en_frv8_sync_r & rst_c_frv_8_n & (wb_c_frv_8_imem_cyc | wb_c_frv_8_dmem_cyc);
+assign wb_c_frv_8_stb  = en_frv8_sync_r & rst_c_frv_8_n & (wb_c_frv_8_imem_stb | wb_c_frv_8_dmem_stb);
 assign wb_c_frv_8_be   = wb_c_frv_8_imem_stb ? 4'b1111 : wb_c_frv_8_dmem_be;
 assign wb_c_frv_8_adr  = wb_c_frv_8_imem_stb ? wb_c_frv_8_imem_adr : wb_c_frv_8_dmem_adr;
 assign wb_c_frv_8_we   = wb_c_frv_8_dmem_stb & wb_c_frv_8_dmem_we;
 assign wb_c_frv_8_wdat = wb_c_frv_8_dmem_wdat;
 
-assign wb_c_frv_8_imem_ack  = wb_c_frv_8_ack & wb_c_frv_8_imem_stb;
-assign wb_c_frv_8_dmem_ack  = wb_c_frv_8_ack & wb_c_frv_8_dmem_stb;
+assign wb_c_frv_8_imem_ack  = wb_c_frv_8_ack & rst_c_frv_8_n & wb_c_frv_8_imem_stb;
+assign wb_c_frv_8_dmem_ack  = wb_c_frv_8_ack & rst_c_frv_8_n & wb_c_frv_8_dmem_stb;
 assign wb_c_frv_8_imem_rdat = wb_c_frv_8_rdat;
 assign wb_c_frv_8_dmem_rdat = wb_c_frv_8_rdat;
 
@@ -280,15 +280,15 @@ logic [31:0] wb_c_frv_1csr_adr;
 logic [31:0] wb_c_frv_1csr_rdat;
 logic [31:0] wb_c_frv_1csr_wdat;
 
-assign wb_c_frv_1csr_cyc  = en_frv1csr_sync_r & (wb_c_frv_1csr_imem_cyc | wb_c_frv_1csr_dmem_cyc);
-assign wb_c_frv_1csr_stb  = en_frv1csr_sync_r & (wb_c_frv_1csr_imem_stb | wb_c_frv_1csr_dmem_stb);
+assign wb_c_frv_1csr_cyc  = en_frv1csr_sync_r & rst_c_frv_1csr_n & (wb_c_frv_1csr_imem_cyc | wb_c_frv_1csr_dmem_cyc);
+assign wb_c_frv_1csr_stb  = en_frv1csr_sync_r & rst_c_frv_1csr_n & (wb_c_frv_1csr_imem_stb | wb_c_frv_1csr_dmem_stb);
 assign wb_c_frv_1csr_be   = wb_c_frv_1csr_imem_stb ? 4'b1111 : wb_c_frv_1csr_dmem_be;
 assign wb_c_frv_1csr_adr  = wb_c_frv_1csr_imem_stb ? wb_c_frv_1csr_imem_adr : wb_c_frv_1csr_dmem_adr;
 assign wb_c_frv_1csr_we   = wb_c_frv_1csr_dmem_stb & wb_c_frv_1csr_dmem_we;
 assign wb_c_frv_1csr_wdat = wb_c_frv_1csr_dmem_wdat;
 
-assign wb_c_frv_1csr_imem_ack  = wb_c_frv_1csr_ack & wb_c_frv_1csr_imem_stb;
-assign wb_c_frv_1csr_dmem_ack  = wb_c_frv_1csr_ack & wb_c_frv_1csr_dmem_stb;
+assign wb_c_frv_1csr_imem_ack  = wb_c_frv_1csr_ack & rst_c_frv_1csr_n & wb_c_frv_1csr_imem_stb;
+assign wb_c_frv_1csr_dmem_ack  = wb_c_frv_1csr_ack & rst_c_frv_1csr_n & wb_c_frv_1csr_dmem_stb;
 assign wb_c_frv_1csr_imem_rdat = wb_c_frv_1csr_rdat;
 assign wb_c_frv_1csr_dmem_rdat = wb_c_frv_1csr_rdat;
 
