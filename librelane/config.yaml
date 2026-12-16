@@ -110,7 +110,7 @@ GRT_RESIZER_HOLD_SLACK_MARGIN: 0.3
 
 # Increase density for more 
 # logic on your die
-PL_TARGET_DENSITY_PCT: 40
+PL_TARGET_DENSITY_PCT: 35
 GRT_ALLOW_CONGESTION: true
 
 # Allow a larger Y displacement
