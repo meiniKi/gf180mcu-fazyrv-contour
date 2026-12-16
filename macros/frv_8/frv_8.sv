@@ -26,7 +26,7 @@ module frv_8 (
   output logic [31:0] wb_dmem_dat_o
 );
 
-localparam CHUNKSIZE  = 1;
+localparam CHUNKSIZE  = 8;
 localparam CONF       = "MIN";
 localparam BOOTADR    = 'h30;
 localparam RFTYPE     = "LOGIC";

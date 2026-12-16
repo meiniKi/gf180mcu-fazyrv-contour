@@ -148,6 +148,7 @@ def sim_setup(test_module, firmware):
         f"PAD_{pad}": True,
         f"SRAM_{sram}": True,
         "SCL_gf180mcu_as_sc_mcu7t3v3": True,
+        "SIM": True
     }
     includes = [
         root / "src",

@@ -62,8 +62,8 @@ wire         psram_cs_n;
 wire         psram_sck;
 
 `ifdef USE_POWER_PINS
-wire VDD;
-wire VSS;
+wire VDD = 1'b1;
+wire VSS = 1'b0;
 `endif
 
 wire [ 3:0] input_PAD;
