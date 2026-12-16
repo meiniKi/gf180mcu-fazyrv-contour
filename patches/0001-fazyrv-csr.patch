@@ -1,0 +1,14 @@
+diff --git a/rtl/fazyrv_decode.sv b/rtl/fazyrv_decode.sv
+index 2b9a615..b455fb6 100644
+--- a/rtl/fazyrv_decode.sv
++++ b/rtl/fazyrv_decode.sv
+@@ -229,7 +229,8 @@ logic [31:0] i_r;
+ always_ff @(posedge clk_i) begin
+   if (~rst_in) begin
+     // either to instr_i or to NOP, all 0s causes trap
+-    i_r <= instr_i; // 'b0;
++    //i_r <= instr_i; // 'b0;
++    i_r <= 32'h0000_0013;
+   end else if (stb_ir_i & ~trap_pending_i) begin
+     i_r <= instr_i;
+   end

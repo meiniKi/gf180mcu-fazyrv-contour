@@ -211,7 +211,10 @@ Interrupt status flags and the pending interrupt of `i_frv_1csr`.
 ## Run Implementation
 ```shell
 git submodule update --init --recursive
+cd ip/FazyRV-csr/
 make clone-pdk
+git apply ../../patches/0001-fazyrv-csr.patch
+cd ../..
 nix-shell
 make librelane-macro
 make copy-macro
