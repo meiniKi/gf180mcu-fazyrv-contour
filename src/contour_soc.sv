@@ -670,26 +670,34 @@ EF_SPI_WB #(
 //                                          #
 
 /* verilator lint_off PINCONNECTEMPTY */
-wb_ahbl_bridge i_xip_bridge (
-  .clk_i      ( clk_p           ),
-  .rst_in     ( rst_p_n         ),
-  .wb_cyc_i   ( wb_p_xip_cyc    ),
-  .wb_stb_i   ( wb_p_xip_stb    ),
-  .wb_we_i    ( wb_p_xip_we     ),
-  .wb_sel_i   ( wb_p_xip_sel    ),
-  .wb_adr_i   ( wb_p_xip_adr    ),
-  .wb_dat_i   ( wb_p_xip_wdat   ),
-  .wb_dat_o   ( wb_p_xip_rdat   ),
-  .wb_ack_o   ( wb_p_xip_ack    ),
-  .HSEL       ( xip_hsel        ),
-  .HADDR      ( xip_haddr       ),
-  .HTRANS     ( xip_htrans      ),
-  .HWRITE     ( xip_hwrite      ),
-  .HSIZE      ( /* nc */        ),
-  .HWDATA     ( /* nc */        ),
-  .HREADY     ( xip_hready      ),
-  .HREADYOUT  ( xip_hreadyout   ),
-  .HRDATA     ( xip_hrdata      )
+wb_to_ahb3lite i_wb_to_ahb3lite (
+  .clk_i            ( clk_p             ),
+  .rst_n_i          ( rst_p_n           ),
+  // Wishbone; Note: suffix is invered in this ip
+  .from_m_wb_adr_o  ( wb_p_xip_adr      ),
+  .from_m_wb_sel_o  ( wb_p_xip_sel      ),
+  .from_m_wb_we_o   ( wb_p_xip_we       ),
+  .from_m_wb_dat_o  ( wb_p_xip_rdat     ),
+  .from_m_wb_cyc_o  ( wb_p_xip_cyc      ),
+  .from_m_wb_stb_o  ( wb_p_xip_stb      ),
+  .to_m_wb_ack_i    ( wb_p_xip_ack      ),
+  .to_m_wb_err_i    ( /* nc */          ),
+  .to_m_wb_dat_i    ( wb_p_xip_wdat     ),
+  .from_m_wb_cti_o  ( 3'b0              ),
+  .from_m_wb_bte_o  ( 2'b0              ),
+  // to ahb3lite
+  .mHSEL            ( xip_hsel          ),
+  .mHSIZE           ( /* nc */          ),
+  .mHRDATA          ( xip_hrdata        ),
+  .mHRESP           ( 1'b0              ),
+  .mHREADY          ( xip_hready        ),
+  .mHREADYOUT       ( xip_hreadyout     ),
+  .mHWRITE          ( xip_hwrite        ),
+  .mHBURST          ( /* nc */          ),
+  .mHADDR           ( xip_haddr         ),
+  .mHTRANS          ( xip_htrans        ),
+  .mHWDATA          ( /* nc */          ),
+  .mHPROT           ( /* nc */          )
 );
 /* verilator lint_on PINCONNECTEMPTY */
 
