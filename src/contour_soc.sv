@@ -325,52 +325,52 @@ logic [31:0] wb_p_ram_rdat;
 logic [ 3:0] wb_p_ram_sel;
 
 // XIP (MS_QSPI_XIP_CACHE)
-logic        wb_p_xip_cyc;
-logic        wb_p_xip_stb;
-logic        wb_p_xip_ack;
-logic        wb_p_xip_we;
-logic [31:0] wb_p_xip_adr;
-logic [31:0] wb_p_xip_wdat;
-logic [31:0] wb_p_xip_rdat;
-logic [ 3:0] wb_p_xip_sel;
+(* keep *) logic        wb_p_xip_cyc;
+(* keep *) logic        wb_p_xip_stb;
+(* keep *) logic        wb_p_xip_ack;
+(* keep *) logic        wb_p_xip_we;
+(* keep *) logic [31:0] wb_p_xip_adr;
+(* keep *) logic [31:0] wb_p_xip_wdat;
+(* keep *) logic [31:0] wb_p_xip_rdat;
+(* keep *) logic [ 3:0] wb_p_xip_sel;
 
-logic        xip_hsel;
-logic [31:0] xip_haddr;
-logic [ 1:0] xip_htrans;
-logic        xip_hwrite;
-logic        xip_hready;
-logic        xip_hreadyout;
-logic [31:0] xip_hrdata;
+(* keep *) logic        xip_hsel;
+(* keep *) logic [31:0] xip_haddr;
+(* keep *) logic [ 1:0] xip_htrans;
+(* keep *) logic        xip_hwrite;
+(* keep *) logic        xip_hready;
+(* keep *) logic        xip_hreadyout;
+(* keep *) logic [31:0] xip_hrdata;
 
 // PSRAM (EF_PSRAM_CTRL)
-logic        wb_p_psram_cyc;
-logic        wb_p_psram_stb;
-logic        wb_p_psram_ack;
-logic        wb_p_psram_we;
-logic [31:0] wb_p_psram_adr;
-logic [31:0] wb_p_psram_wdat;
-logic [31:0] wb_p_psram_rdat;
-logic [ 3:0] wb_p_psram_sel;
+(* keep *) logic        wb_p_psram_cyc;
+(* keep *) logic        wb_p_psram_stb;
+(* keep *) logic        wb_p_psram_ack;
+(* keep *) logic        wb_p_psram_we;
+(* keep *) logic [31:0] wb_p_psram_adr;
+(* keep *) logic [31:0] wb_p_psram_wdat;
+(* keep *) logic [31:0] wb_p_psram_rdat;
+(* keep *) logic [ 3:0] wb_p_psram_sel;
 
-logic        psram_hsel;
-logic [31:0] psram_haddr;
-logic [ 1:0] psram_htrans;
-logic        psram_hwrite;
-logic [ 2:0] psram_hsize;
-logic [31:0] psram_hwdata;
-logic        psram_hready;
-logic        psram_hreadyout;
-logic [31:0] psram_hrdata;
+(* keep *) logic        psram_hsel;
+(* keep *) logic [31:0] psram_haddr;
+(* keep *) logic [ 1:0] psram_htrans;
+(* keep *) logic        psram_hwrite;
+(* keep *) logic [ 2:0] psram_hsize;
+(* keep *) logic [31:0] psram_hwdata;
+(* keep *) logic        psram_hready;
+(* keep *) logic        psram_hreadyout;
+(* keep *) logic [31:0] psram_hrdata;
 
 // UART
-logic        wb_p_uart_cyc;
-logic        wb_p_uart_stb;
-logic        wb_p_uart_ack;
-logic        wb_p_uart_we;
-logic [31:0] wb_p_uart_adr;
-logic [31:0] wb_p_uart_wdat;
-logic [31:0] wb_p_uart_rdat;
-logic [ 3:0] wb_p_uart_sel;
+(* keep *) logic        wb_p_uart_cyc;
+(* keep *) logic        wb_p_uart_stb;
+(* keep *) logic        wb_p_uart_ack;
+(* keep *) logic        wb_p_uart_we;
+(* keep *) logic [31:0] wb_p_uart_adr;
+(* keep *) logic [31:0] wb_p_uart_wdat;
+(* keep *) logic [31:0] wb_p_uart_rdat;
+(* keep *) logic [ 3:0] wb_p_uart_sel;
 
 logic uart_irq;
 
