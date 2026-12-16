@@ -2,6 +2,8 @@ meta:
   version: 3
   flow: Chip
   substituting_steps:
+    # ECO diodes
+    +OpenROAD.GlobalRouting: Odb.InsertECODiodes
 
     # Render the layout after sealring insertion
     KLayout.Render: null
@@ -116,7 +118,7 @@ PL_MAX_DISPLACEMENT_Y: 200
 
 # Fix antenna violations after DRT
 DRT_ANTENNA_REPAIR_ITERS: 20
-DRT_ANTENNA_REPAIR_MARGIN: 40 # %
+DRT_ANTENNA_REPAIR_MARGIN: 30 # %
 
 # PDN
 PDN_CFG: dir::pdn/pdn_cfg.tcl
@@ -216,3 +218,13 @@ KLAYOUT_ANTENNA_OPTIONS:
   decks: "antenna"
   variant: ref::$PDK
   workers: max
+
+INSERT_ECO_DIODES:
+- target: i_chip_core.i_contour_soc.i_frv_1
+- target: i_chip_core.i_contour_soc.i_frv_4ccx
+- target: i_chip_core.i_contour_soc.i_frv_8
+- target: i_chip_core.i_contour_soc.i_frv_1csr
+- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[3].u_ram.sram_0
+- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[2].u_ram.sram_0
+- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[1].u_ram.sram_0
+- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[0].u_ram.sram_0
