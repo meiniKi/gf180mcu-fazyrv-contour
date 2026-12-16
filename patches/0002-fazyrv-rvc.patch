@@ -8,9 +8,9 @@ index aeea7fe..0aa0a01 100644
        always_ff @(posedge clk_i) begin
 -        rvc_ack_r <= if_imem_ack; 
 +        if (~rst_in) begin
-+          rvc_ack_r <= 1'b0; 
++          rvc_ack_r <= 1'b0;
 +        end else begin
-+          rvc_ack_r <= if_imem_ack; 
++          rvc_ack_r <= if_imem_ack;
 +        end
          if (if_imem_ack) begin
            rvc_dat_r <= rvc_dat;
