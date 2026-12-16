@@ -325,22 +325,22 @@ logic [31:0] wb_p_ram_rdat;
 logic [ 3:0] wb_p_ram_sel;
 
 // XIP (MS_QSPI_XIP_CACHE)
-(* keep *) logic        wb_p_xip_cyc;
-(* keep *) logic        wb_p_xip_stb;
-(* keep *) logic        wb_p_xip_ack;
-(* keep *) logic        wb_p_xip_we;
-(* keep *) logic [31:0] wb_p_xip_adr;
-(* keep *) logic [31:0] wb_p_xip_wdat;
-(* keep *) logic [31:0] wb_p_xip_rdat;
-(* keep *) logic [ 3:0] wb_p_xip_sel;
+logic        wb_p_xip_cyc;
+logic        wb_p_xip_stb;
+logic        wb_p_xip_ack;
+logic        wb_p_xip_we;
+logic [31:0] wb_p_xip_adr;
+logic [31:0] wb_p_xip_wdat;
+logic [31:0] wb_p_xip_rdat;
+logic [ 3:0] wb_p_xip_sel;
 
-(* keep *) logic        xip_hsel;
-(* keep *) logic [31:0] xip_haddr;
-(* keep *) logic [ 1:0] xip_htrans;
-(* keep *) logic        xip_hwrite;
-(* keep *) logic        xip_hready;
-(* keep *) logic        xip_hreadyout;
-(* keep *) logic [31:0] xip_hrdata;
+logic        xip_hsel;
+logic [31:0] xip_haddr;
+logic [ 1:0] xip_htrans;
+logic        xip_hwrite;
+logic        xip_hready;
+logic        xip_hreadyout;
+logic [31:0] xip_hrdata;
 
 // PSRAM (EF_PSRAM_CTRL)
 logic        wb_p_psram_cyc;
