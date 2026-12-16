@@ -1,0 +1,17 @@
+diff --git a/rtl/fazyrv_core.sv b/rtl/fazyrv_core.sv
+index aeea7fe..0aa0a01 100644
+--- a/rtl/fazyrv_core.sv
++++ b/rtl/fazyrv_core.sv
+@@ -459,7 +459,11 @@ generate
+       logic        rvc_ack_r;
+ 
+       always_ff @(posedge clk_i) begin
+-        rvc_ack_r <= if_imem_ack; 
++        if (~rst_in) begin
++          rvc_ack_r <= 1'b0; 
++        end else begin
++          rvc_ack_r <= if_imem_ack; 
++        end
+         if (if_imem_ack) begin
+           rvc_dat_r <= rvc_dat;
+         end
