@@ -94,7 +94,7 @@ MACROS:
         - dir::../macros/frv_1/final/lib/max_ss_125C_3v00/frv_1__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_1:
-        location: [2640, 1600]
+        location: [2690, 1610]
         orientation: N
 
   frv_1csr:
@@ -132,7 +132,7 @@ MACROS:
         - dir::../macros/frv_4ccx/final/lib/max_ss_125C_3v00/frv_4ccx__max_ss_125C_3v00.lib
     instances:
       i_chip_core.i_contour_soc.i_frv_4ccx:
-        location: [1600, 1560]
+        location: [1650, 1580]
         orientation: N
 
   frv_8:
