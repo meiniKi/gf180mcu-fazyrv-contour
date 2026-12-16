@@ -325,22 +325,22 @@ logic [31:0] wb_p_ram_rdat;
 logic [ 3:0] wb_p_ram_sel;
 
 // XIP (MS_QSPI_XIP_CACHE)
-logic        wb_p_xip_cyc;
-logic        wb_p_xip_stb;
-logic        wb_p_xip_ack;
-logic        wb_p_xip_we;
-logic [31:0] wb_p_xip_adr;
-logic [31:0] wb_p_xip_wdat;
-logic [31:0] wb_p_xip_rdat;
-logic [ 3:0] wb_p_xip_sel;
+(* keep *) logic        wb_p_xip_cyc;
+(* keep *) logic        wb_p_xip_stb;
+(* keep *) logic        wb_p_xip_ack;
+(* keep *) logic        wb_p_xip_we;
+(* keep *) logic [31:0] wb_p_xip_adr;
+(* keep *) logic [31:0] wb_p_xip_wdat;
+(* keep *) logic [31:0] wb_p_xip_rdat;
+(* keep *) logic [ 3:0] wb_p_xip_sel;
 
-logic        xip_hsel;
-logic [31:0] xip_haddr;
-logic [ 1:0] xip_htrans;
-logic        xip_hwrite;
-logic        xip_hready;
-logic        xip_hreadyout;
-logic [31:0] xip_hrdata;
+(* keep *) logic        xip_hsel;
+(* keep *) logic [31:0] xip_haddr;
+(* keep *) logic [ 1:0] xip_htrans;
+(* keep *) logic        xip_hwrite;
+(* keep *) logic        xip_hready;
+(* keep *) logic        xip_hreadyout;
+(* keep *) logic [31:0] xip_hrdata;
 
 // PSRAM (EF_PSRAM_CTRL)
 logic        wb_p_psram_cyc;
@@ -671,34 +671,35 @@ EF_SPI_WB #(
 
 /* verilator lint_off PINCONNECTEMPTY */
 wb_to_ahb3lite i_wb_to_ahb3lite (
-  .clk_i            ( clk_p             ),
-  .rst_n_i          ( rst_p_n           ),
+  .clk_i            ( clk_p           ),
+  .rst_n_i          ( rst_p_n         ),
   // Wishbone; Note: suffix is invered in this ip
-  .from_m_wb_adr_o  ( wb_p_xip_adr      ),
-  .from_m_wb_sel_o  ( wb_p_xip_sel      ),
-  .from_m_wb_we_o   ( wb_p_xip_we       ),
-  .from_m_wb_dat_o  ( wb_p_xip_rdat     ),
-  .from_m_wb_cyc_o  ( wb_p_xip_cyc      ),
-  .from_m_wb_stb_o  ( wb_p_xip_stb      ),
-  .to_m_wb_ack_i    ( wb_p_xip_ack      ),
-  .to_m_wb_err_i    ( /* nc */          ),
-  .to_m_wb_dat_i    ( wb_p_xip_wdat     ),
-  .from_m_wb_cti_o  ( 3'b0              ),
-  .from_m_wb_bte_o  ( 2'b0              ),
+  .from_m_wb_adr_o  ( wb_p_xip_adr    ),
+  .from_m_wb_sel_o  ( wb_p_xip_sel    ),
+  .from_m_wb_we_o   ( wb_p_xip_we     ),
+  .from_m_wb_dat_o  ( wb_p_xip_wdat   ),
+  .from_m_wb_cyc_o  ( wb_p_xip_cyc    ),
+  .from_m_wb_stb_o  ( wb_p_xip_stb    ),
+  .to_m_wb_ack_i    ( wb_p_xip_ack    ),
+  .to_m_wb_err_i    ( /* nc */        ),
+  .to_m_wb_dat_i    ( wb_p_xip_rdat   ),
+  .from_m_wb_cti_o  ( 3'b0            ),
+  .from_m_wb_bte_o  ( 2'b0            ),
   // to ahb3lite
-  .mHSEL            ( xip_hsel          ),
-  .mHSIZE           ( /* nc */          ),
-  .mHRDATA          ( xip_hrdata        ),
-  .mHRESP           ( 1'b0              ),
-  .mHREADY          ( xip_hready        ),
-  .mHREADYOUT       ( xip_hreadyout     ),
-  .mHWRITE          ( xip_hwrite        ),
-  .mHBURST          ( /* nc */          ),
-  .mHADDR           ( xip_haddr         ),
-  .mHTRANS          ( xip_htrans        ),
-  .mHWDATA          ( /* nc */          ),
-  .mHPROT           ( /* nc */          )
+  .mHSEL            ( xip_hsel        ),
+  .mHSIZE           ( /* nc */        ),
+  .mHRDATA          ( xip_hrdata      ),
+  .mHRESP           ( 1'b0            ),
+  .mHREADY          ( xip_hready      ),
+  .mHREADYOUT       ( xip_hreadyout   ),
+  .mHWRITE          ( xip_hwrite      ),
+  .mHBURST          ( /* nc */        ),
+  .mHADDR           ( xip_haddr       ),
+  .mHTRANS          ( xip_htrans      ),
+  .mHWDATA          ( /* nc */        ),
+  .mHPROT           ( /* nc */        )
 );
+
 /* verilator lint_on PINCONNECTEMPTY */
 
 MS_QSPI_XIP_CACHE_ahbl #(
