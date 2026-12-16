@@ -535,18 +535,17 @@ end
 
 assign irq_rise = |(irq_src & ~irq_src_d_r);
 
-// 64-bit counter, increments every clk_p cycle. It has no reset and starts
-// at an arbitrary value. Firmware reads TIME_HI, TIME_LO, TIME_HI
+// 64-bit counter, increments every clk_p cycle. Firmware reads TIME_HI, TIME_LO, TIME_HI
 // and retries if the two HI reads differ.
 
 logic [63:0] time_r;
 
-`ifdef SIM
-initial time_r = '0;
-`endif
-
 always_ff @(posedge clk_p) begin
-  time_r <= time_r + 64'd1;
+  if (~rst_p_n) begin
+    time_r <= '0;
+  end else begin
+    time_r <= time_r + 64'd1;
+  end
 end
 
 // Divider: a tick every TIME_DIV cycles while TIME_DIV != 0. The tick
@@ -679,7 +678,8 @@ wb_to_ahb3lite i_wb_to_ahb3lite (
   .from_m_wb_we_o   ( wb_p_xip_we     ),
   .from_m_wb_dat_o  ( wb_p_xip_wdat   ),
   .from_m_wb_cyc_o  ( wb_p_xip_cyc    ),
-  .from_m_wb_stb_o  ( wb_p_xip_stb    ),
+  //.from_m_wb_stb_o  ( wb_p_xip_stb    ),
+  .from_m_wb_stb_o  ( wb_p_xip_stb & wb_p_xip_cyc ), // arbiter does not gate stb with its grant
   .to_m_wb_ack_i    ( wb_p_xip_ack    ),
   .to_m_wb_err_i    ( /* nc */        ),
   .to_m_wb_dat_i    ( wb_p_xip_rdat   ),
