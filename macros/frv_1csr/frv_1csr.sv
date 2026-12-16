@@ -29,11 +29,9 @@ module frv_1csr (
 );
 
 localparam CHUNKSIZE = 1;
-localparam CONF      = "MIN"; // TODO Adapt to CSR
+localparam CONF      = "CSR";
 localparam BOOTADR   = 'h40;
 localparam RFTYPE    = "LOGIC";
-
-assign trap_o = 1'b0; // TODO
 
 fazyrv_top #(
   .CHUNKSIZE ( CHUNKSIZE  ),
@@ -44,7 +42,7 @@ fazyrv_top #(
   .clk_i         ( clk_i    ),
   .rst_in        ( rst_in   ),
   .tirq_i        ( tirq_i   ),
-  //.trap_o        ( trap_o   ),
+  .trap_o        ( trap_o   ),
 
   .wb_imem_stb_o ( wb_imem_stb_o  ),
   .wb_imem_cyc_o ( wb_imem_cyc_o  ),

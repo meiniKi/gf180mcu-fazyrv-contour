@@ -697,22 +697,22 @@ MS_QSPI_XIP_CACHE_ahbl #(
   .NUM_LINES ( 16 ),
   .LINE_SIZE ( 16 )
 ) i_MS_QSPI_XIP_CACHE_ahbl (
-    // AHB-Lite Interface
-    .HCLK       ( clk_p           ),
-    .HRESETn    ( rst_p_n         ),
-    .HSEL       ( xip_hsel        ),
-    .HADDR      ( xip_haddr       ),
-    .HTRANS     ( xip_htrans      ),
-    .HWRITE     ( xip_hwrite      ),
-    .HREADY     ( xip_hready      ),
-    .HREADYOUT  ( xip_hreadyout   ),
-    .HRDATA     ( xip_hrdata      ),
-    // Quad I/O
-    .sck        ( xip_sck_o       ),
-    .ce_n       ( xip_cs_on       ),
-    .din        ( xip_sd_i        ),
-    .dout       ( xip_sd_o        ),
-    .douten     ( xip_oen_o       )
+  // AHB-Lite Interface
+  .HCLK       ( clk_p           ),
+  .HRESETn    ( rst_p_n         ),
+  .HSEL       ( xip_hsel        ),
+  .HADDR      ( xip_haddr       ),
+  .HTRANS     ( xip_htrans      ),
+  .HWRITE     ( xip_hwrite      ),
+  .HREADY     ( xip_hready      ),
+  .HREADYOUT  ( xip_hreadyout   ),
+  .HRDATA     ( xip_hrdata      ),
+  // Quad I/O
+  .sck        ( xip_sck_o       ),
+  .ce_n       ( xip_cs_on       ),
+  .din        ( xip_sd_i        ),
+  .dout       ( xip_sd_o        ),
+  .douten     ( xip_oen_o       )
 );
 
 
