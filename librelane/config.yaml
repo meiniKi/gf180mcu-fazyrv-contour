@@ -224,7 +224,3 @@ INSERT_ECO_DIODES:
 - target: i_chip_core.i_contour_soc.i_frv_4ccx
 - target: i_chip_core.i_contour_soc.i_frv_8
 - target: i_chip_core.i_contour_soc.i_frv_1csr
-- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[3].u_ram.sram_0
-- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[2].u_ram.sram_0
-- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[1].u_ram.sram_0
-- target: i_chip_core.i_contour_soc.i_wb_ram.gen_ram_bank[0].i_ram1024x32.gen_ram8[0].u_ram.sram_0
