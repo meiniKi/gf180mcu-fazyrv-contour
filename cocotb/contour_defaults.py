@@ -232,7 +232,6 @@ def sim_setup(test_module, firmware):
     # Chip ID and logo
     for ip in ["logo", "marker", "qrcode_id", "shuttle_id", "project_id"]:
         sources.append(root / f"ip/gf180mcu_ws_ip__{ip}/vh/gf180mcu_ws_ip__{ip}.v")
-    sources.append(root / "ip/gf180mcu_fazyrv_ip__logo/vh/gf180mcu_fazyrv_ip__logo.v")
 
     # Testbench and helpers
     sources += [
