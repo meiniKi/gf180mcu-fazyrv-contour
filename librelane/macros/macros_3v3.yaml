@@ -204,6 +204,6 @@ MACROS:
 PDN_MACRO_CONNECTIONS:
 - "i_chip_core.i_contour_soc.i_frv_1 VDD VSS VDD VSS"
 - "i_chip_core.i_contour_soc.i_frv_1csr VDD VSS VDD VSS"
-- "i_chip_core.i_contour_soc.i_frv_1 VDD VSS VDD VSS"
+- "i_chip_core.i_contour_soc.i_frv_4ccx VDD VSS VDD VSS"
 - "i_chip_core.i_contour_soc.i_frv_8 VDD VSS VDD VSS"
 - ".*sram_0 VDD VSS VDD VSS"

@@ -25,7 +25,7 @@ Pin map of the top-level chip.
 | bidir_PAD[0]  | en_frv_1          | S[2]    | in  | Enable respective core         |
 | bidir_PAD[1]  | en_frv_4ccx       | S[3]    | in  | Enable respective core         |
 | bidir_PAD[2]  | en_frv_8          | S[6]    | in  | Enable respective core         |
-| bidir_PAD[3]  | en_frv_1x         | S[7]    | in  | Enable respective core         |
+| bidir_PAD[3]  | en_frv_1csr       | S[7]    | in  | Enable respective core         |
 | bidir_PAD[4]  | int               | S[8]    | in  | Interrupt (rising edge)        |
 | bidir_PAD[5]  | trap              | S[9]    | out | i_frv_1csr is entering a trap  |
 | bidir_PAD[6]  | gpio[0]           | S[10]   | io  | General Purpose I/O            |
@@ -185,7 +185,7 @@ Interrupt status flags and the pending interrupt of `i_frv_1csr`.
 | spi_irq   | [1]    | ro       |               | EF_SPI IRQ (level)                               |
 | timer_irq | [2]    | w1c      | 0x0           | Pending interrupt, drives `tirq_i` of i_frv_1csr |
 | ext_irq   | [3]    | ro       |               | External `int` pin (synchronized level)          |
-| TIME_irq | [4]  | w1c      | 0x0           | TIME tick, set every `TIME_DIV` cycles     |
+| TIME_irq  | [4]    | w1c      | 0x0           | TIME tick, set every `TIME_DIV` cycles           |
 | reserved  | [31:5] | reserved |               |                                                  |
 
 `timer_irq` is set by rising edge of either `uart_irq`, `spi_irq`, or `ext_irq`, and by every TIME tick. The firmware resets it by writing `1`.
