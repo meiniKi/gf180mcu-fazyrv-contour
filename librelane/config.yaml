@@ -3,7 +3,7 @@ meta:
   flow: Chip
   substituting_steps:
     # ECO diodes
-    +OpenROAD.GlobalRouting: Odb.InsertECODiodes
+    #+OpenROAD.GlobalRouting: Odb.InsertECODiodes
 
     # Render the layout after sealring insertion
     KLayout.Render: null
@@ -218,9 +218,3 @@ KLAYOUT_ANTENNA_OPTIONS:
   decks: "antenna"
   variant: ref::$PDK
   workers: max
-
-INSERT_ECO_DIODES:
-- target: i_chip_core.i_contour_soc.i_frv_1
-- target: i_chip_core.i_contour_soc.i_frv_4ccx
-- target: i_chip_core.i_contour_soc.i_frv_8
-- target: i_chip_core.i_contour_soc.i_frv_1csr
