@@ -2,7 +2,7 @@
 DESIGN_NAME: frv_4ccx
 VERILOG_FILES: dir::frv_4ccx_nl.sv
 CLOCK_PORT: clk_i
-CLOCK_PERIOD: 10
+CLOCK_PERIOD: 12
 
 FP_SIZING: relative
 #DIE_AREA: [0.0, 0.0, 622.925, 439.185]
