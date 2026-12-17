@@ -3,7 +3,7 @@ meta:
   flow: Chip
   substituting_steps:
     # ECO diodes
-    #+OpenROAD.GlobalRouting: Odb.InsertECODiodes
+    +OpenROAD.GlobalRouting: Odb.InsertECODiodes
 
     # Render the layout after sealring insertion
     KLayout.Render: null
@@ -110,13 +110,13 @@ GRT_RESIZER_HOLD_SLACK_MARGIN: 0.3
 
 # Increase density for more 
 # logic on your die
-PL_TARGET_DENSITY_PCT: 45
+PL_TARGET_DENSITY_PCT: 40
 GRT_ALLOW_CONGESTION: true
 
 RUN_POST_GRT_DESIGN_REPAIR: true
-GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 250
 
-DESIGN_REPAIR_MAX_WIRE_LENGTH: 250
+#GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH: 250
+#DESIGN_REPAIR_MAX_WIRE_LENGTH: 250
 
 # Allow a larger Y displacement
 #PL_MAX_DISPLACEMENT_Y: 200
@@ -226,3 +226,112 @@ KLAYOUT_ANTENNA_OPTIONS:
   decks: "antenna"
   variant: ref::$PDK
   workers: max
+
+INSERT_ECO_DIODES:
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_cyc_o
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_stb_o
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_we_o
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_ack_i
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_be_o[0]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_be_o[1]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_be_o[2]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_be_o[3]
+
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[0]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[1]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[2]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[3]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[4]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[5]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[6]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[7]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[8]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[9]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[10]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[11]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[12]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[13]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[14]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[15]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[16]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[17]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[18]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[19]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[20]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[21]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[22]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[23]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[24]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[25]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[26]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[27]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[28]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[29]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[30]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_i[31]
+
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[0]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[1]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[2]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[3]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[4]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[5]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[6]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[7]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[8]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[9]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[10]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[11]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[12]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[13]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[14]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[15]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[16]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[17]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[18]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[19]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[20]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[21]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[22]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[23]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[24]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[25]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[26]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[27]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[28]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[29]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[30]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_adr_o[31]
+
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[0]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[1]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[2]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[3]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[4]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[5]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[6]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[7]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[8]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[9]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[10]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[11]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[12]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[13]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[14]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[15]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[16]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[17]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[18]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[19]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[20]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[21]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[22]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[23]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[24]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[25]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[26]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[27]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[28]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[29]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[30]
+- target: i_chip_core.i_contour_soc.i_frv_4ccx/wb_dmem_dat_o[31]
